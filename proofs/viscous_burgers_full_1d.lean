@@ -163,11 +163,13 @@ noncomputable def xWaveFamilyExprs (CL : Coordinates) (CR : Coordinates)
   {
     wave1 :=
       {
-        wave_f := ((1 / 2 : Real) * ((f_R - f_L) - (((a * f_R) - (a * f_L)) / (abs a))))
+        wave_f := ((1 / 2 : Real) * ((f_R - f_L) - ((((1 / 2 : Real) * (f_R * f_R)) - ((1 / 2 : Real) * (f_L * f_L))) /
+          (max (abs f_L) (abs f_R)))))
       }
     wave2 :=
       {
-        wave_f := ((1 / 2 : Real) * ((f_R - f_L) + (((a * f_R) - (a * f_L)) / (abs a))))
+        wave_f := ((1 / 2 : Real) * ((f_R - f_L) + ((((1 / 2 : Real) * (f_R * f_R)) - ((1 / 2 : Real) * (f_L * f_L))) /
+          (max (abs f_L) (abs f_R)))))
       }
   }
 
@@ -245,8 +247,8 @@ noncomputable def xSpeedFamilyExprs (CL : Coordinates) (CR : Coordinates)
   let f_R := UR.f
   let nu_xx := P.nu_xx
   {
-    speed1 := -((abs a))
-    speed2 := (abs a)
+    speed1 := -((max (abs f_L) (abs f_R)))
+    speed2 := (max (abs f_L) (abs f_R))
   }
 
 noncomputable def speeds (CL : Coordinates) (CR : Coordinates)
@@ -345,14 +347,14 @@ theorem xFluxConservative (CL : Coordinates) (CR : Coordinates)
       let f_L := UL.f
       let f_R := UR.f
       let nu_xx := P.nu_xx
-      (-((abs a)) ≠ 0)))
+      (-((max (abs f_L) (abs f_R))) ≠ 0)))
     (Speed2Nondegenerate : (
       let x_L := CL.x
       let x_R := CR.x
       let f_L := UL.f
       let f_R := UR.f
       let nu_xx := P.nu_xx
-      ((abs a) ≠ 0))) : 
+      ((max (abs f_L) (abs f_R)) ≠ 0))) : 
     ((xFluxJumpExprs CL CR UL UR P).flux_jump_f = (xFluctuationSumExprs CL CR UL UR P).fluctuation_sum_f) := by
   . simp [xFluxJumpExprs, xFluctuationSumExprs]
     simp [xFluxExprs, xLeftFluctuationExprs, xRightFluctuationExprs]

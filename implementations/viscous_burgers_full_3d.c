@@ -371,9 +371,11 @@ viscous_burgers_full_3d_lax_friedrichs_x_wave_family(const viscous_burgers_full_
   double nu_zy = P->nu_zy;
   double nu_zz = P->nu_zz;
 
-  wave_family->wave1.wave_f = (0.5 * ((f_R - f_L) - (((ax * f_R) - (ax * f_L)) / fabs(ax))));
+  wave_family->wave1.wave_f = (0.5 * ((f_R - f_L) - (((0.5 * (f_R * f_R)) - (0.5 * (f_L * f_L))) / fmax(fabs(f_L),
+    fabs(f_R)))));
 
-  wave_family->wave2.wave_f = (0.5 * ((f_R - f_L) + (((ax * f_R) - (ax * f_L)) / fabs(ax))));
+  wave_family->wave2.wave_f = (0.5 * ((f_R - f_L) + (((0.5 * (f_R * f_R)) - (0.5 * (f_L * f_L))) / fmax(fabs(f_L),
+    fabs(f_R)))));
 }
 
 static inline void
@@ -399,9 +401,11 @@ viscous_burgers_full_3d_lax_friedrichs_y_wave_family(const viscous_burgers_full_
   double nu_zy = P->nu_zy;
   double nu_zz = P->nu_zz;
 
-  wave_family->wave1.wave_f = (0.5 * ((f_R - f_L) - (((ay * f_R) - (ay * f_L)) / fabs(ay))));
+  wave_family->wave1.wave_f = (0.5 * ((f_R - f_L) - (((0.5 * (f_R * f_R)) - (0.5 * (f_L * f_L))) / fmax(fabs(f_L),
+    fabs(f_R)))));
 
-  wave_family->wave2.wave_f = (0.5 * ((f_R - f_L) + (((ay * f_R) - (ay * f_L)) / fabs(ay))));
+  wave_family->wave2.wave_f = (0.5 * ((f_R - f_L) + (((0.5 * (f_R * f_R)) - (0.5 * (f_L * f_L))) / fmax(fabs(f_L),
+    fabs(f_R)))));
 }
 
 static inline void
@@ -427,9 +431,11 @@ viscous_burgers_full_3d_lax_friedrichs_z_wave_family(const viscous_burgers_full_
   double nu_zy = P->nu_zy;
   double nu_zz = P->nu_zz;
 
-  wave_family->wave1.wave_f = (0.5 * ((f_R - f_L) - (((az * f_R) - (az * f_L)) / fabs(az))));
+  wave_family->wave1.wave_f = (0.5 * ((f_R - f_L) - (((0.5 * (f_R * f_R)) - (0.5 * (f_L * f_L))) / fmax(fabs(f_L),
+    fabs(f_R)))));
 
-  wave_family->wave2.wave_f = (0.5 * ((f_R - f_L) + (((az * f_R) - (az * f_L)) / fabs(az))));
+  wave_family->wave2.wave_f = (0.5 * ((f_R - f_L) + (((0.5 * (f_R * f_R)) - (0.5 * (f_L * f_L))) / fmax(fabs(f_L),
+    fabs(f_R)))));
 }
 
 static inline viscous_burgers_full_3d_lax_friedrichs_waves_3D
@@ -574,8 +580,8 @@ viscous_burgers_full_3d_lax_friedrichs_x_speed_family(const viscous_burgers_full
   double nu_zy = P->nu_zy;
   double nu_zz = P->nu_zz;
 
-  speed_family->speed1 = -(fabs(ax));
-  speed_family->speed2 = fabs(ax);
+  speed_family->speed1 = -(fmax(fabs(f_L), fabs(f_R)));
+  speed_family->speed2 = fmax(fabs(f_L), fabs(f_R));
 }
 
 static inline void
@@ -601,8 +607,8 @@ viscous_burgers_full_3d_lax_friedrichs_y_speed_family(const viscous_burgers_full
   double nu_zy = P->nu_zy;
   double nu_zz = P->nu_zz;
 
-  speed_family->speed1 = -(fabs(ay));
-  speed_family->speed2 = fabs(ay);
+  speed_family->speed1 = -(fmax(fabs(f_L), fabs(f_R)));
+  speed_family->speed2 = fmax(fabs(f_L), fabs(f_R));
 }
 
 static inline void
@@ -628,8 +634,8 @@ viscous_burgers_full_3d_lax_friedrichs_z_speed_family(const viscous_burgers_full
   double nu_zy = P->nu_zy;
   double nu_zz = P->nu_zz;
 
-  speed_family->speed1 = -(fabs(az));
-  speed_family->speed2 = fabs(az);
+  speed_family->speed1 = -(fmax(fabs(f_L), fabs(f_R)));
+  speed_family->speed2 = fmax(fabs(f_L), fabs(f_R));
 }
 
 static inline viscous_burgers_full_3d_lax_friedrichs_speeds_3D

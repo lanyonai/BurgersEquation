@@ -1,4 +1,3 @@
-
 #lang racket
 
 (define viscous-burgers-full-1d
@@ -22,9 +21,9 @@
   (hash
    'name "lax-friedrichs"
    'waves (list
-           (let ([flux_f_L `(* a f_L)]
-                 [flux_f_R `(* a f_R)]
-                 [amax `(abs a)])
+           (let ([flux_f_L `(* 0.5 (* f_L f_L))]
+                 [flux_f_R `(* 0.5 (* f_R f_R))]
+                 [amax `(max (abs f_L) (abs f_R))])
              (list
               (list `(* 0.5 (- (- f_R f_L) (/ (- ,flux_f_R ,flux_f_L) ,amax))))
               (list `(* 0.5 (+ (- f_R f_L) (/ (- ,flux_f_R ,flux_f_L) ,amax))))
@@ -32,7 +31,7 @@
              )
            )
    'speeds (list
-            (let ([amax `(abs a)])
+            (let ([amax `(max (abs f_L) (abs f_R))])
               (list `(- ,amax) amax)))
    )
   )

@@ -6,11 +6,11 @@
 * **Took ~101 seconds for Lanyon to generate everything**.
   * ~6 seconds for inviscid Burgers' in 1D, ~8 seconds for inviscid Burgers' in 2D, ~10 seconds for inviscid Burgers' in 3D, ~10 seconds for isotropic viscous Burgers' in 1D, ~13 seconds for isotropic viscous Burgers' in 2D, ~12 seconds for isotropic viscous Burgers' in 3D, ~13 seconds for full viscous Burgers' in 1D, ~14 seconds for full viscous Burgers' in 2D, ~15 seconds for full viscous Burgers' in 3D.
   * Real-time screen captures are shown in `/screencaps`.
-* **9,127 lines of Lean 4 code** to prove end-to-end correctness properties.
-  * 471 for inviscid Burgers' in 1D, 810 for inviscid Burgers' in 2D, 1,191 for inviscid Burgers' in 3D, 540 for isotropic viscous Burgers' in 1D, 1,002 for isotropic viscous Burgers' in 2D, 1,583 for isotropic viscous Burgers' in 3D, 540 for full viscous Burgers' in 1D, 1,087 for full viscous Burgers' in 2D, 1,903 for full viscous Burgers' in 3D.
+* **9,147 lines of Lean 4 code** to prove end-to-end correctness properties.
+  * 471 for inviscid Burgers' in 1D, 810 for inviscid Burgers' in 2D, 1,191 for inviscid Burgers' in 3D, 542 for isotropic viscous Burgers' in 1D, 1,006 for isotropic viscous Burgers' in 2D, 1,589 for isotropic viscous Burgers' in 3D, 542 for full viscous Burgers' in 1D, 1,087 for full viscous Burgers' in 2D, 1,909 for full viscous Burgers' in 3D.
 * **435 total definitions** and **282 total theorems**.
-* **7,970 lines of formally verified C code**.
-  * 443 for inviscid Burgers' in 1D, 736 for inviscid Burgers' in 2D, 1,057 for inviscid Burgers' in 3D, 511 for isotropic viscous Burgers' in 1D, 883 for isotropic viscous Burgers' in 2D, 1,325 for isotropic viscous Burgers' in 3D, 511 for full viscous Burgers' in 1D, 947 for full viscous Burgers' in 2D, 1557 for full viscous Burgers' in 3D.
+* **7,990 lines of formally verified C code**.
+  * 443 for inviscid Burgers' in 1D, 736 for inviscid Burgers' in 2D, 1,057 for inviscid Burgers' in 3D, 513 for isotropic viscous Burgers' in 1D, 887 for isotropic viscous Burgers' in 2D, 1,331 for isotropic viscous Burgers' in 3D, 513 for full viscous Burgers' in 1D, 947 for full viscous Burgers' in 2D, 1,563 for full viscous Burgers' in 3D.
 
 ## Further Details
 

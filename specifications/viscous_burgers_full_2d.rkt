@@ -22,20 +22,20 @@
    )
   )
 
-(define lax-friedrichs-viscous-burgers-full-2d
+(define lax-friedrichs-2d
   (hash
-   'name "lax-friedrichs-viscous-burgers-full-2d"
+   'name "lax-friedrichs"
    'waves (list
-           (let ([flux_f_L `(* 0.5 f_L f_L)]
-                 [flux_f_R `(* 0.5 f_R f_R)]
+           (let ([flux_f_L `(* 0.5 (* f_L f_L))]
+                 [flux_f_R `(* 0.5 (* f_R f_R))]
                  [amax `(max (abs f_L) (abs f_R))])
              (list
               (list `(* 0.5 (- (- f_R f_L) (/ (- ,flux_f_R ,flux_f_L) ,amax))))
               (list `(* 0.5 (+ (- f_R f_L) (/ (- ,flux_f_R ,flux_f_L) ,amax))))
               )
              )
-           (let ([flux_f_L `(* 0.5 f_L f_L)]
-                 [flux_f_R `(* 0.5 f_R f_R)]
+           (let ([flux_f_L `(* 0.5 (* f_L f_L))]
+                 [flux_f_R `(* 0.5 (* f_R f_R))]
                  [amax `(max (abs f_L) (abs f_R))])
              (list
               (list `(* 0.5 (- (- f_R f_L) (/ (- ,flux_f_R ,flux_f_L) ,amax))))

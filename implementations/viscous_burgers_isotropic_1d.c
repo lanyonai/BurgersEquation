@@ -151,9 +151,11 @@ viscous_burgers_iso_1d_lax_friedrichs_x_wave_family(const viscous_burgers_iso_1d
   double f_R = U_R->f;
   double nu = P->nu;
 
-  wave_family->wave1.wave_f = (0.5 * ((f_R - f_L) - (((a * f_R) - (a * f_L)) / fabs(a))));
+  wave_family->wave1.wave_f = (0.5 * ((f_R - f_L) - (((0.5 * (f_R * f_R)) - (0.5 * (f_L * f_L))) / fmax(fabs(f_L),
+    fabs(f_R)))));
 
-  wave_family->wave2.wave_f = (0.5 * ((f_R - f_L) + (((a * f_R) - (a * f_L)) / fabs(a))));
+  wave_family->wave2.wave_f = (0.5 * ((f_R - f_L) + (((0.5 * (f_R * f_R)) - (0.5 * (f_L * f_L))) / fmax(fabs(f_L),
+    fabs(f_R)))));
 }
 
 static inline viscous_burgers_iso_1d_lax_friedrichs_waves_1D
@@ -218,8 +220,8 @@ viscous_burgers_iso_1d_lax_friedrichs_x_speed_family(const viscous_burgers_iso_1
   double f_R = U_R->f;
   double nu = P->nu;
 
-  speed_family->speed1 = -(fabs(a));
-  speed_family->speed2 = fabs(a);
+  speed_family->speed1 = -(fmax(fabs(f_L), fabs(f_R)));
+  speed_family->speed2 = fmax(fabs(f_L), fabs(f_R));
 }
 
 static inline viscous_burgers_iso_1d_lax_friedrichs_speeds_1D

@@ -28,25 +28,25 @@
   (hash
    'name "lax-friedrichs"
    'waves (list
-           (let ([flux_f_L `(* ax f_L)]
-                 [flux_f_R `(* ax f_R)]
-                 [amax `(abs ax)])
+           (let ([flux_f_L `(* 0.5 (* f_L f_L))]
+                 [flux_f_R `(* 0.5 (* f_R f_R))]
+                 [amax `(max (abs f_L) (abs f_R))])
              (list
               (list `(* 0.5 (- (- f_R f_L) (/ (- ,flux_f_R ,flux_f_L) ,amax))))
               (list `(* 0.5 (+ (- f_R f_L) (/ (- ,flux_f_R ,flux_f_L) ,amax))))
               )
              )
-           (let ([flux_f_L `(* ay f_L)]
-                 [flux_f_R `(* ay f_R)]
-                 [amax `(abs ay)])
+           (let ([flux_f_L `(* 0.5 (* f_L f_L))]
+                 [flux_f_R `(* 0.5 (* f_R f_R))]
+                 [amax `(max (abs f_L) (abs f_R))])
              (list
               (list `(* 0.5 (- (- f_R f_L) (/ (- ,flux_f_R ,flux_f_L) ,amax))))
               (list `(* 0.5 (+ (- f_R f_L) (/ (- ,flux_f_R ,flux_f_L) ,amax))))
               )
              )
-           (let ([flux_f_L `(* az f_L)]
-                 [flux_f_R `(* az f_R)]
-                 [amax `(abs az)])
+           (let ([flux_f_L `(* 0.5 (* f_L f_L))]
+                 [flux_f_R `(* 0.5 (* f_R f_R))]
+                 [amax `(max (abs f_L) (abs f_R))])
              (list
               (list `(* 0.5 (- (- f_R f_L) (/ (- ,flux_f_R ,flux_f_L) ,amax))))
               (list `(* 0.5 (+ (- f_R f_L) (/ (- ,flux_f_R ,flux_f_L) ,amax))))
@@ -54,11 +54,11 @@
              )
            )
    'speeds (list
-            (let ([amax `(abs ax)])
+            (let ([amax `(max (abs f_L) (abs f_R))])
               (list `(- ,amax) amax))
-            (let ([amax `(abs ay)])
+            (let ([amax `(max (abs f_L) (abs f_R))])
               (list `(- ,amax) amax))
-            (let ([amax `(abs az)])
+            (let ([amax `(max (abs f_L) (abs f_R))])
               (list `(- ,amax) amax)))
    )
   )

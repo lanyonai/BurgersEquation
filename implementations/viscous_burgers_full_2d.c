@@ -204,26 +204,26 @@ create_diffusive_fluxes()
 
 typedef struct {
   double wave_f;
-} viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_wave;
+} viscous_burgers_full_2d_lax_friedrichs_wave;
 
 typedef struct {
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_wave wave1;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_wave wave2;
-} viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_wave_family;
+  viscous_burgers_full_2d_lax_friedrichs_wave wave1;
+  viscous_burgers_full_2d_lax_friedrichs_wave wave2;
+} viscous_burgers_full_2d_lax_friedrichs_wave_family;
 
 typedef struct {
   void (*x_wave_family)(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
     const viscous_burgers_full_2d_state *U_L, const viscous_burgers_full_2d_state *U_R,
-    const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_wave_family *wave_family);
+    const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_wave_family *wave_family);
   void (*y_wave_family)(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
     const viscous_burgers_full_2d_state *U_L, const viscous_burgers_full_2d_state *U_R,
-    const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_wave_family *wave_family);
-} viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_waves_2D;
+    const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_wave_family *wave_family);
+} viscous_burgers_full_2d_lax_friedrichs_waves_2D;
 
 static inline void
-viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_wave_family(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
+viscous_burgers_full_2d_lax_friedrichs_x_wave_family(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
   const viscous_burgers_full_2d_state *U_L, const viscous_burgers_full_2d_state *U_R,
-  const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_wave_family *wave_family)
+  const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_wave_family *wave_family)
 {
   double x_L = C_L->x;
   double x_R = C_R->x;
@@ -236,17 +236,17 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_wave_family(con
   double nu_yx = P->nu_yx;
   double nu_yy = P->nu_yy;
 
-  wave_family->wave1.wave_f = (0.5 * ((f_R - f_L) - (((0.5 * f_R * f_R) - (0.5 * f_L * f_L)) / fmax(fabs(f_L),
+  wave_family->wave1.wave_f = (0.5 * ((f_R - f_L) - (((0.5 * (f_R * f_R)) - (0.5 * (f_L * f_L))) / fmax(fabs(f_L),
     fabs(f_R)))));
 
-  wave_family->wave2.wave_f = (0.5 * ((f_R - f_L) + (((0.5 * f_R * f_R) - (0.5 * f_L * f_L)) / fmax(fabs(f_L),
+  wave_family->wave2.wave_f = (0.5 * ((f_R - f_L) + (((0.5 * (f_R * f_R)) - (0.5 * (f_L * f_L))) / fmax(fabs(f_L),
     fabs(f_R)))));
 }
 
 static inline void
-viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_wave_family(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
+viscous_burgers_full_2d_lax_friedrichs_y_wave_family(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
   const viscous_burgers_full_2d_state *U_L, const viscous_burgers_full_2d_state *U_R,
-  const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_wave_family *wave_family)
+  const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_wave_family *wave_family)
 {
   double x_L = C_L->x;
   double x_R = C_R->x;
@@ -259,30 +259,30 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_wave_family(con
   double nu_yx = P->nu_yx;
   double nu_yy = P->nu_yy;
 
-  wave_family->wave1.wave_f = (0.5 * ((f_R - f_L) - (((0.5 * f_R * f_R) - (0.5 * f_L * f_L)) / fmax(fabs(f_L),
+  wave_family->wave1.wave_f = (0.5 * ((f_R - f_L) - (((0.5 * (f_R * f_R)) - (0.5 * (f_L * f_L))) / fmax(fabs(f_L),
     fabs(f_R)))));
 
-  wave_family->wave2.wave_f = (0.5 * ((f_R - f_L) + (((0.5 * f_R * f_R) - (0.5 * f_L * f_L)) / fmax(fabs(f_L),
+  wave_family->wave2.wave_f = (0.5 * ((f_R - f_L) + (((0.5 * (f_R * f_R)) - (0.5 * (f_L * f_L))) / fmax(fabs(f_L),
     fabs(f_R)))));
 }
 
-static inline viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_waves_2D
+static inline viscous_burgers_full_2d_lax_friedrichs_waves_2D
 create_waves()
 {
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_waves_2D waves;
+  viscous_burgers_full_2d_lax_friedrichs_waves_2D waves;
 
-  waves.x_wave_family = viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_wave_family;
-  waves.y_wave_family = viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_wave_family;
+  waves.x_wave_family = viscous_burgers_full_2d_lax_friedrichs_x_wave_family;
+  waves.y_wave_family = viscous_burgers_full_2d_lax_friedrichs_y_wave_family;
   
   return waves;
 }
 
 static inline bool
-viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_waves_consistent(const viscous_burgers_full_2d_coordinates *C, const viscous_burgers_full_2d_state *U,
+viscous_burgers_full_2d_lax_friedrichs_x_waves_consistent(const viscous_burgers_full_2d_coordinates *C, const viscous_burgers_full_2d_state *U,
   const viscous_burgers_full_2d_parameters *P)
 {
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_wave_family wave_family;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_wave_family(C, C, U, U, P, &wave_family);
+  viscous_burgers_full_2d_lax_friedrichs_wave_family wave_family;
+  viscous_burgers_full_2d_lax_friedrichs_x_wave_family(C, C, U, U, P, &wave_family);
 
   double f_wave1 = wave_family.wave1.wave_f;
   double f_wave2 = wave_family.wave2.wave_f;
@@ -291,11 +291,11 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_waves_consisten
 }
 
 static inline bool
-viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_waves_consistent(const viscous_burgers_full_2d_coordinates *C, const viscous_burgers_full_2d_state *U,
+viscous_burgers_full_2d_lax_friedrichs_y_waves_consistent(const viscous_burgers_full_2d_coordinates *C, const viscous_burgers_full_2d_state *U,
   const viscous_burgers_full_2d_parameters *P)
 {
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_wave_family wave_family;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_wave_family(C, C, U, U, P, &wave_family);
+  viscous_burgers_full_2d_lax_friedrichs_wave_family wave_family;
+  viscous_burgers_full_2d_lax_friedrichs_y_wave_family(C, C, U, U, P, &wave_family);
 
   double f_wave1 = wave_family.wave1.wave_f;
   double f_wave2 = wave_family.wave2.wave_f;
@@ -304,7 +304,7 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_waves_consisten
 }
 
 static inline bool
-viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_waves_valid(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
+viscous_burgers_full_2d_lax_friedrichs_x_waves_valid(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
   const viscous_burgers_full_2d_state *U_L, const viscous_burgers_full_2d_state *U_R, const viscous_burgers_full_2d_parameters *P)
 {
   double f_L = U_L->f;
@@ -312,8 +312,8 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_waves_valid(con
 
   double f_jump = f_R - f_L;
 
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_wave_family wave_family;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_wave_family(C_L, C_R, U_L, U_R, P, &wave_family);
+  viscous_burgers_full_2d_lax_friedrichs_wave_family wave_family;
+  viscous_burgers_full_2d_lax_friedrichs_x_wave_family(C_L, C_R, U_L, U_R, P, &wave_family);
 
   double f_wave_sum = wave_family.wave1.wave_f + wave_family.wave2.wave_f;
 
@@ -321,7 +321,7 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_waves_valid(con
 }
 
 static inline bool
-viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_waves_valid(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
+viscous_burgers_full_2d_lax_friedrichs_y_waves_valid(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
   const viscous_burgers_full_2d_state *U_L, const viscous_burgers_full_2d_state *U_R, const viscous_burgers_full_2d_parameters *P)
 {
   double f_L = U_L->f;
@@ -329,8 +329,8 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_waves_valid(con
 
   double f_jump = f_R - f_L;
 
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_wave_family wave_family;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_wave_family(C_L, C_R, U_L, U_R, P, &wave_family);
+  viscous_burgers_full_2d_lax_friedrichs_wave_family wave_family;
+  viscous_burgers_full_2d_lax_friedrichs_y_wave_family(C_L, C_R, U_L, U_R, P, &wave_family);
 
   double f_wave_sum = wave_family.wave1.wave_f + wave_family.wave2.wave_f;
 
@@ -340,21 +340,21 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_waves_valid(con
 typedef struct {
   double speed1;
   double speed2;
-} viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_speed_family;
+} viscous_burgers_full_2d_lax_friedrichs_speed_family;
 
 typedef struct {
   void (*x_speed_family)(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
     const viscous_burgers_full_2d_state *U_L, const viscous_burgers_full_2d_state *U_R,
-    const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_speed_family *speed_family);
+    const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_speed_family *speed_family);
   void (*y_speed_family)(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
     const viscous_burgers_full_2d_state *U_L, const viscous_burgers_full_2d_state *U_R,
-    const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_speed_family *speed_family);
-} viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_speeds_2D;
+    const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_speed_family *speed_family);
+} viscous_burgers_full_2d_lax_friedrichs_speeds_2D;
 
 static inline void
-viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_speed_family(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
+viscous_burgers_full_2d_lax_friedrichs_x_speed_family(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
   const viscous_burgers_full_2d_state *U_L, const viscous_burgers_full_2d_state *U_R,
-  const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_speed_family *speed_family)
+  const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_speed_family *speed_family)
 {
   double x_L = C_L->x;
   double x_R = C_R->x;
@@ -372,9 +372,9 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_speed_family(co
 }
 
 static inline void
-viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_speed_family(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
+viscous_burgers_full_2d_lax_friedrichs_y_speed_family(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
   const viscous_burgers_full_2d_state *U_L, const viscous_burgers_full_2d_state *U_R,
-  const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_speed_family *speed_family)
+  const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_speed_family *speed_family)
 {
   double x_L = C_L->x;
   double x_R = C_R->x;
@@ -391,40 +391,40 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_speed_family(co
   speed_family->speed2 = fmax(fabs(f_L), fabs(f_R));
 }
 
-static inline viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_speeds_2D
+static inline viscous_burgers_full_2d_lax_friedrichs_speeds_2D
 create_speeds()
 {
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_speeds_2D speeds;
+  viscous_burgers_full_2d_lax_friedrichs_speeds_2D speeds;
 
-  speeds.x_speed_family = viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_speed_family;
-  speeds.y_speed_family = viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_speed_family;
+  speeds.x_speed_family = viscous_burgers_full_2d_lax_friedrichs_x_speed_family;
+  speeds.y_speed_family = viscous_burgers_full_2d_lax_friedrichs_y_speed_family;
 
   return speeds;
 }
 
 typedef struct {
   double fluctuation_f;
-} viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuation;
+} viscous_burgers_full_2d_lax_friedrichs_fluctuation;
 
 typedef struct {
   void (*x_fluctuation)(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
     const viscous_burgers_full_2d_state *U_L, const viscous_burgers_full_2d_state *U_R,
-    const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuation *fluctuation);
+    const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_fluctuation *fluctuation);
   void (*y_fluctuation)(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
     const viscous_burgers_full_2d_state *U_L, const viscous_burgers_full_2d_state *U_R,
-    const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuation *fluctuation);
-} viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuations_2D;
+    const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_fluctuation *fluctuation);
+} viscous_burgers_full_2d_lax_friedrichs_fluctuations_2D;
 
 static inline void
-viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_left_fluctuation(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
+viscous_burgers_full_2d_lax_friedrichs_x_left_fluctuation(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
   const viscous_burgers_full_2d_state *U_L, const viscous_burgers_full_2d_state *U_R,
-  const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuation *left_fluctuation)
+  const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_fluctuation *left_fluctuation)
 {
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_wave_family wave_family;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_wave_family(C_L, C_R, U_L, U_R, P, &wave_family);
+  viscous_burgers_full_2d_lax_friedrichs_wave_family wave_family;
+  viscous_burgers_full_2d_lax_friedrichs_x_wave_family(C_L, C_R, U_L, U_R, P, &wave_family);
 
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_speed_family speed_family;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_speed_family(C_L, C_R, U_L, U_R, P, &speed_family);
+  viscous_burgers_full_2d_lax_friedrichs_speed_family speed_family;
+  viscous_burgers_full_2d_lax_friedrichs_x_speed_family(C_L, C_R, U_L, U_R, P, &speed_family);
 
   left_fluctuation->fluctuation_f = 
     (wave_family.wave1.wave_f * fmin(speed_family.speed1, 0.0)) + 
@@ -432,15 +432,15 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_left_fluctuatio
 }
 
 static inline void
-viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_left_fluctuation(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
+viscous_burgers_full_2d_lax_friedrichs_y_left_fluctuation(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
   const viscous_burgers_full_2d_state *U_L, const viscous_burgers_full_2d_state *U_R,
-  const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuation *left_fluctuation)
+  const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_fluctuation *left_fluctuation)
 {
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_wave_family wave_family;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_wave_family(C_L, C_R, U_L, U_R, P, &wave_family);
+  viscous_burgers_full_2d_lax_friedrichs_wave_family wave_family;
+  viscous_burgers_full_2d_lax_friedrichs_y_wave_family(C_L, C_R, U_L, U_R, P, &wave_family);
 
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_speed_family speed_family;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_speed_family(C_L, C_R, U_L, U_R, P, &speed_family);
+  viscous_burgers_full_2d_lax_friedrichs_speed_family speed_family;
+  viscous_burgers_full_2d_lax_friedrichs_y_speed_family(C_L, C_R, U_L, U_R, P, &speed_family);
 
   left_fluctuation->fluctuation_f = 
     (wave_family.wave1.wave_f * fmin(speed_family.speed1, 0.0)) + 
@@ -448,15 +448,15 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_left_fluctuatio
 }
 
 static inline void
-viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_right_fluctuation(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
+viscous_burgers_full_2d_lax_friedrichs_x_right_fluctuation(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
   const viscous_burgers_full_2d_state *U_L, const viscous_burgers_full_2d_state *U_R,
-  const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuation *right_fluctuation)
+  const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_fluctuation *right_fluctuation)
 {
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_wave_family wave_family;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_wave_family(C_L, C_R, U_L, U_R, P, &wave_family);
+  viscous_burgers_full_2d_lax_friedrichs_wave_family wave_family;
+  viscous_burgers_full_2d_lax_friedrichs_x_wave_family(C_L, C_R, U_L, U_R, P, &wave_family);
 
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_speed_family speed_family;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_speed_family(C_L, C_R, U_L, U_R, P, &speed_family);
+  viscous_burgers_full_2d_lax_friedrichs_speed_family speed_family;
+  viscous_burgers_full_2d_lax_friedrichs_x_speed_family(C_L, C_R, U_L, U_R, P, &speed_family);
 
   right_fluctuation->fluctuation_f = 
     (wave_family.wave1.wave_f * fmax(speed_family.speed1, 0.0)) + 
@@ -464,49 +464,49 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_right_fluctuati
 }
 
 static inline void
-viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_right_fluctuation(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
+viscous_burgers_full_2d_lax_friedrichs_y_right_fluctuation(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
   const viscous_burgers_full_2d_state *U_L, const viscous_burgers_full_2d_state *U_R,
-  const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuation *right_fluctuation)
+  const viscous_burgers_full_2d_parameters *P, viscous_burgers_full_2d_lax_friedrichs_fluctuation *right_fluctuation)
 {
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_wave_family wave_family;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_wave_family(C_L, C_R, U_L, U_R, P, &wave_family);
+  viscous_burgers_full_2d_lax_friedrichs_wave_family wave_family;
+  viscous_burgers_full_2d_lax_friedrichs_y_wave_family(C_L, C_R, U_L, U_R, P, &wave_family);
 
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_speed_family speed_family;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_speed_family(C_L, C_R, U_L, U_R, P, &speed_family);
+  viscous_burgers_full_2d_lax_friedrichs_speed_family speed_family;
+  viscous_burgers_full_2d_lax_friedrichs_y_speed_family(C_L, C_R, U_L, U_R, P, &speed_family);
 
   right_fluctuation->fluctuation_f = 
     (wave_family.wave1.wave_f * fmax(speed_family.speed1, 0.0)) + 
     (wave_family.wave2.wave_f * fmax(speed_family.speed2, 0.0));
 }
 
-static inline viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuations_2D
+static inline viscous_burgers_full_2d_lax_friedrichs_fluctuations_2D
 create_left_fluctuations()
 {
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuations_2D left_fluctuations;
+  viscous_burgers_full_2d_lax_friedrichs_fluctuations_2D left_fluctuations;
 
-  left_fluctuations.x_fluctuation = viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_left_fluctuation;
-  left_fluctuations.y_fluctuation = viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_left_fluctuation;
+  left_fluctuations.x_fluctuation = viscous_burgers_full_2d_lax_friedrichs_x_left_fluctuation;
+  left_fluctuations.y_fluctuation = viscous_burgers_full_2d_lax_friedrichs_y_left_fluctuation;
 
   return left_fluctuations;
 }
 
-static inline viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuations_2D
+static inline viscous_burgers_full_2d_lax_friedrichs_fluctuations_2D
 create_right_fluctuations()
 {
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuations_2D right_fluctuations;
+  viscous_burgers_full_2d_lax_friedrichs_fluctuations_2D right_fluctuations;
 
-  right_fluctuations.x_fluctuation = viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_right_fluctuation;
-  right_fluctuations.y_fluctuation = viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_right_fluctuation;
+  right_fluctuations.x_fluctuation = viscous_burgers_full_2d_lax_friedrichs_x_right_fluctuation;
+  right_fluctuations.y_fluctuation = viscous_burgers_full_2d_lax_friedrichs_y_right_fluctuation;
 
   return right_fluctuations;
 }
 
 static inline bool
-viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_left_fluctuations_consistent(const viscous_burgers_full_2d_coordinates *C, const viscous_burgers_full_2d_state *U,
+viscous_burgers_full_2d_lax_friedrichs_x_left_fluctuations_consistent(const viscous_burgers_full_2d_coordinates *C, const viscous_burgers_full_2d_state *U,
   const viscous_burgers_full_2d_parameters *P)
 {
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuation left_fluctuation;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_left_fluctuation(C, C, U, U, P, &left_fluctuation);
+  viscous_burgers_full_2d_lax_friedrichs_fluctuation left_fluctuation;
+  viscous_burgers_full_2d_lax_friedrichs_x_left_fluctuation(C, C, U, U, P, &left_fluctuation);
 
   double f_left_fluctuation = left_fluctuation.fluctuation_f;
 
@@ -514,11 +514,11 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_left_fluctuatio
 }
 
 static inline bool
-viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_left_fluctuations_consistent(const viscous_burgers_full_2d_coordinates *C, const viscous_burgers_full_2d_state *U,
+viscous_burgers_full_2d_lax_friedrichs_y_left_fluctuations_consistent(const viscous_burgers_full_2d_coordinates *C, const viscous_burgers_full_2d_state *U,
   const viscous_burgers_full_2d_parameters *P)
 {
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuation left_fluctuation;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_left_fluctuation(C, C, U, U, P, &left_fluctuation);
+  viscous_burgers_full_2d_lax_friedrichs_fluctuation left_fluctuation;
+  viscous_burgers_full_2d_lax_friedrichs_y_left_fluctuation(C, C, U, U, P, &left_fluctuation);
 
   double f_left_fluctuation = left_fluctuation.fluctuation_f;
 
@@ -526,11 +526,11 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_left_fluctuatio
 }
 
 static inline bool
-viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_right_fluctuations_consistent(const viscous_burgers_full_2d_coordinates *C, const viscous_burgers_full_2d_state *U,
+viscous_burgers_full_2d_lax_friedrichs_x_right_fluctuations_consistent(const viscous_burgers_full_2d_coordinates *C, const viscous_burgers_full_2d_state *U,
   const viscous_burgers_full_2d_parameters *P)
 {
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuation right_fluctuation;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_right_fluctuation(C, C, U, U, P, &right_fluctuation);
+  viscous_burgers_full_2d_lax_friedrichs_fluctuation right_fluctuation;
+  viscous_burgers_full_2d_lax_friedrichs_x_right_fluctuation(C, C, U, U, P, &right_fluctuation);
 
   double f_right_fluctuation = right_fluctuation.fluctuation_f;
 
@@ -538,11 +538,11 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_right_fluctuati
 }
 
 static inline bool
-viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_right_fluctuations_consistent(const viscous_burgers_full_2d_coordinates *C, const viscous_burgers_full_2d_state *U,
+viscous_burgers_full_2d_lax_friedrichs_y_right_fluctuations_consistent(const viscous_burgers_full_2d_coordinates *C, const viscous_burgers_full_2d_state *U,
   const viscous_burgers_full_2d_parameters *P)
 {
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuation right_fluctuation;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_right_fluctuation(C, C, U, U, P, &right_fluctuation);
+  viscous_burgers_full_2d_lax_friedrichs_fluctuation right_fluctuation;
+  viscous_burgers_full_2d_lax_friedrichs_y_right_fluctuation(C, C, U, U, P, &right_fluctuation);
 
   double f_right_fluctuation = right_fluctuation.fluctuation_f;
 
@@ -550,7 +550,7 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_right_fluctuati
 }
 
 static inline bool
-viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_fluctuations_valid(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
+viscous_burgers_full_2d_lax_friedrichs_x_fluctuations_valid(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
   const viscous_burgers_full_2d_state *U_L, const viscous_burgers_full_2d_state *U_R, const viscous_burgers_full_2d_parameters *P)
 {
   viscous_burgers_full_2d_flux left_flux;
@@ -561,11 +561,11 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_fluctuations_va
 
   double f_flux_jump = right_flux.flux_f - left_flux.flux_f;
 
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuation left_fluctuation;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_left_fluctuation(C_L, C_R, U_L, U_R, P, &left_fluctuation);
+  viscous_burgers_full_2d_lax_friedrichs_fluctuation left_fluctuation;
+  viscous_burgers_full_2d_lax_friedrichs_x_left_fluctuation(C_L, C_R, U_L, U_R, P, &left_fluctuation);
 
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuation right_fluctuation;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_right_fluctuation(C_L, C_R, U_L, U_R, P, &right_fluctuation);
+  viscous_burgers_full_2d_lax_friedrichs_fluctuation right_fluctuation;
+  viscous_burgers_full_2d_lax_friedrichs_x_right_fluctuation(C_L, C_R, U_L, U_R, P, &right_fluctuation);
 
   double f_fluctuation_sum = left_fluctuation.fluctuation_f + right_fluctuation.fluctuation_f;
 
@@ -573,7 +573,7 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_x_fluctuations_va
 }
 
 static inline bool
-viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_fluctuations_valid(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
+viscous_burgers_full_2d_lax_friedrichs_y_fluctuations_valid(const viscous_burgers_full_2d_coordinates *C_L, const viscous_burgers_full_2d_coordinates *C_R,
   const viscous_burgers_full_2d_state *U_L, const viscous_burgers_full_2d_state *U_R, const viscous_burgers_full_2d_parameters *P)
 {
   viscous_burgers_full_2d_flux left_flux;
@@ -584,11 +584,11 @@ viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_fluctuations_va
 
   double f_flux_jump = right_flux.flux_f - left_flux.flux_f;
 
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuation left_fluctuation;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_left_fluctuation(C_L, C_R, U_L, U_R, P, &left_fluctuation);
+  viscous_burgers_full_2d_lax_friedrichs_fluctuation left_fluctuation;
+  viscous_burgers_full_2d_lax_friedrichs_y_left_fluctuation(C_L, C_R, U_L, U_R, P, &left_fluctuation);
 
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_fluctuation right_fluctuation;
-  viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d_y_right_fluctuation(C_L, C_R, U_L, U_R, P, &right_fluctuation);
+  viscous_burgers_full_2d_lax_friedrichs_fluctuation right_fluctuation;
+  viscous_burgers_full_2d_lax_friedrichs_y_right_fluctuation(C_L, C_R, U_L, U_R, P, &right_fluctuation);
 
   double f_fluctuation_sum = left_fluctuation.fluctuation_f + right_fluctuation.fluctuation_f;
 

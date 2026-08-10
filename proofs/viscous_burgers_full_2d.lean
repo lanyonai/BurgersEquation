@@ -259,7 +259,7 @@ theorem yDiffusiveFluxConsistency (C : Coordinates) (U : State) (P : Parameters)
 
 end viscous_burgers_full_2d
 
-namespace viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d
+namespace viscous_burgers_full_2d_lax_friedrichs
 
 open viscous_burgers_full_2d
 
@@ -289,13 +289,13 @@ noncomputable def xWaveFamilyExprs (CL : Coordinates) (CR : Coordinates)
   {
     wave1 :=
       {
-        wave_f := ((1 / 2 : Real) * ((f_R - f_L) - ((((1 / 2 : Real) * f_R * f_R) - ((1 / 2 : Real) * f_L * f_L)) / (max
-          (abs f_L) (abs f_R)))))
+        wave_f := ((1 / 2 : Real) * ((f_R - f_L) - ((((1 / 2 : Real) * (f_R * f_R)) - ((1 / 2 : Real) * (f_L * f_L))) /
+          (max (abs f_L) (abs f_R)))))
       }
     wave2 :=
       {
-        wave_f := ((1 / 2 : Real) * ((f_R - f_L) + ((((1 / 2 : Real) * f_R * f_R) - ((1 / 2 : Real) * f_L * f_L)) / (max
-          (abs f_L) (abs f_R)))))
+        wave_f := ((1 / 2 : Real) * ((f_R - f_L) + ((((1 / 2 : Real) * (f_R * f_R)) - ((1 / 2 : Real) * (f_L * f_L))) /
+          (max (abs f_L) (abs f_R)))))
       }
   }
 
@@ -314,13 +314,13 @@ noncomputable def yWaveFamilyExprs (CL : Coordinates) (CR : Coordinates)
   {
     wave1 :=
       {
-        wave_f := ((1 / 2 : Real) * ((f_R - f_L) - ((((1 / 2 : Real) * f_R * f_R) - ((1 / 2 : Real) * f_L * f_L)) / (max
-          (abs f_L) (abs f_R)))))
+        wave_f := ((1 / 2 : Real) * ((f_R - f_L) - ((((1 / 2 : Real) * (f_R * f_R)) - ((1 / 2 : Real) * (f_L * f_L))) /
+          (max (abs f_L) (abs f_R)))))
       }
     wave2 :=
       {
-        wave_f := ((1 / 2 : Real) * ((f_R - f_L) + ((((1 / 2 : Real) * f_R * f_R) - ((1 / 2 : Real) * f_L * f_L)) / (max
-          (abs f_L) (abs f_R)))))
+        wave_f := ((1 / 2 : Real) * ((f_R - f_L) + ((((1 / 2 : Real) * (f_R * f_R)) - ((1 / 2 : Real) * (f_L * f_L))) /
+          (max (abs f_L) (abs f_R)))))
       }
   }
 
@@ -666,7 +666,7 @@ theorem yFluxConservative (CL : Coordinates) (CR : Coordinates)
     ring_nf
     repeat field_simp [Speed1Nondegenerate, Speed2Nondegenerate]
 
-end viscous_burgers_full_2d_lax_friedrichs_viscous_burgers_full_2d
+end viscous_burgers_full_2d_lax_friedrichs
 
 namespace viscous_burgers_full_2d_minmod
 
