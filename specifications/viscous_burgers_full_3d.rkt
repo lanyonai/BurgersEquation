@@ -23,6 +23,8 @@
                       (list `(+ (* nu_xx f_x) (* nu_xy f_y) (* nu_xz f_z)))
                       (list `(+ (* nu_yx f_x) (* nu_yy f_y) (* nu_yz f_z)))
                       (list `(+ (* nu_zx f_x) (* nu_zy f_y) (* nu_zz f_z))))
+   'sources (list 0.0)
+   'source-speeds (list 0.0)
    )
   )
 
@@ -86,6 +88,35 @@
    )
   )
 
+(define ssp-rk3-3d
+  (hash
+   'name "ssp-rk3"
+   'order 3
+   'stages (list
+            (list
+             (list `(+ f0 (* dt f0_rhs)))
+             (list `(+ (* 0.75 f0) (* 0.25 (+ f1 (* dt f1_rhs)))))
+             (list `(+ (* (/ 1.0 3.0) f0) (* (/ 2.0 3.0) (+ f2 (* dt f2_rhs)))))
+             )
+            (list
+             (list `(+ f0 (* dt f0_rhs)))
+             (list `(+ (* 0.75 f0) (* 0.25 (+ f1 (* dt f1_rhs)))))
+             (list `(+ (* (/ 1.0 3.0) f0) (* (/ 2.0 3.0) (+ f2 (* dt f2_rhs)))))
+             )
+            (list
+             (list `(+ f0 (* dt f0_rhs)))
+             (list `(+ (* 0.75 f0) (* 0.25 (+ f1 (* dt f1_rhs)))))
+             (list `(+ (* (/ 1.0 3.0) f0) (* (/ 2.0 3.0) (+ f2 (* dt f2_rhs)))))
+             )
+            )
+   'source-stages (list
+                   (list `(+ f0 (* dt f0_rhs)))
+                   (list `(+ (* 0.75 f0) (* 0.25 (+ f1 (* dt f1_rhs)))))
+                   (list `(+ (* (/ 1.0 3.0) f0) (* (/ 2.0 3.0) (+ f2 (* dt f2_rhs)))))
+                   )
+   )
+  )
+
 (define centered-diffusion-3d
   (hash
    'name "centered-diffusion"
@@ -114,4 +145,4 @@
                           (list `(/ (- f_Rz f_Lz) (- z_Rz z_Lz)))))
    )
   )
-            
+                            

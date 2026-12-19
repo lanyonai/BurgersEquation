@@ -18,6 +18,8 @@
    'diffusive-fluxes (list
                       (list `(* nu f_x))
                       (list `(* nu f_y)))
+   'sources (list 0.0)
+   'source-speeds (list 0.0)
    )
   )
 
@@ -73,122 +75,70 @@
                            `(+ (+ (+ f_0 f_1) f_2) (* eta (+ (+ f_3 f_4) f_5)) (* (* 0.5 (- (* 3.0 eta eta) 1.0)) (+ (+ f_6 f_7) f_8))))
                           (list
                            `(+ (+ (+ f_0 f_3) f_6) (* xi (+ (+ f_1 f_4) f_7)) (* (* 0.5 (- (* 3.0 xi xi) 1.0)) (+ (+ f_2 f_5) f_8)))))
-   'volume-integrals (let ([f-minus-minus `(+ (+ (- f_0 (* (sqrt (/ 3.0 5.0)) f_1)) (* 0.4 f_2))
-                                                (* (- (sqrt (/ 3.0 5.0))) (+ (- f_3 (* (sqrt (/ 3.0 5.0)) f_4)) (* 0.4 f_5)))
-                                                (* 0.4 (+ (- f_6 (* (sqrt (/ 3.0 5.0)) f_7)) (* 0.4 f_8))))]
-                           [f-center-minus `(+ (- f_0 (* 0.5 f_2))
-                                              (* (- (sqrt (/ 3.0 5.0))) (- f_3 (* 0.5 f_5)))
-                                              (* 0.4 (- f_6 (* 0.5 f_8))))]
-                           [f-plus-minus `(+ (+ (+ f_0 (* (sqrt (/ 3.0 5.0)) f_1)) (* 0.4 f_2))
-                                             (* (- (sqrt (/ 3.0 5.0))) (+ (+ f_3 (* (sqrt (/ 3.0 5.0)) f_4)) (* 0.4 f_5)))
+   'volume-integrals (let ([f_minus_minus `(+ (+ (- f_0 (* (sqrt (/ 3.0 5.0)) f_1)) (* 0.4 f_2)) (* (- (sqrt (/ 3.0 5.0))) (+ (- f_3 (* (sqrt (/ 3.0 5.0)) f_4)) (* 0.4 f_5)))
+                                              (* 0.4 (+ (- f_6 (* (sqrt (/ 3.0 5.0)) f_7)) (* 0.4 f_8))))]
+                           [f_center_minus `(+ (- f_0 (* 0.5 f_2)) (* (- (sqrt (/ 3.0 5.0))) (- f_3 (* 0.5 f_5))) (* 0.4 (- f_6 (* 0.5 f_8))))]
+                           [f_plus_minus `(+ (+ (+ f_0 (* (sqrt (/ 3.0 5.0)) f_1)) (* 0.4 f_2)) (* (- (sqrt (/ 3.0 5.0))) (+ (+ f_3 (* (sqrt (/ 3.0 5.0)) f_4)) (* 0.4 f_5)))
                                              (* 0.4 (+ (+ f_6 (* (sqrt (/ 3.0 5.0)) f_7)) (* 0.4 f_8))))]
-                           [f-minus-center `(- (+ (- f_0 (* (sqrt (/ 3.0 5.0)) f_1)) (* 0.4 f_2))
-                                              (* 0.5 (+ (- f_6 (* (sqrt (/ 3.0 5.0)) f_7)) (* 0.4 f_8))))]
-                           [f-center-center `(- (- f_0 (* 0.5 f_2))
-                                               (* 0.5 (- f_6 (* 0.5 f_8))))]
-                           [f-plus-center `(- (+ (+ f_0 (* (sqrt (/ 3.0 5.0)) f_1)) (* 0.4 f_2))
-                                             (* 0.5 (+ (+ f_6 (* (sqrt (/ 3.0 5.0)) f_7)) (* 0.4 f_8))))]
-                           [f-minus-plus `(+ (+ (- f_0 (* (sqrt (/ 3.0 5.0)) f_1)) (* 0.4 f_2))
-                                            (* (sqrt (/ 3.0 5.0)) (+ (- f_3 (* (sqrt (/ 3.0 5.0)) f_4)) (* 0.4 f_5)))
-                                            (* 0.4 (+ (- f_6 (* (sqrt (/ 3.0 5.0)) f_7)) (* 0.4 f_8))))]
-                           [f-center-plus `(+ (- f_0 (* 0.5 f_2))
-                                             (* (sqrt (/ 3.0 5.0)) (- f_3 (* 0.5 f_5)))
-                                             (* 0.4 (- f_6 (* 0.5 f_8))))]
-                           [f-plus-plus `(+ (+ (+ f_0 (* (sqrt (/ 3.0 5.0)) f_1)) (* 0.4 f_2))
-                                           (* (sqrt (/ 3.0 5.0)) (+ (+ f_3 (* (sqrt (/ 3.0 5.0)) f_4)) (* 0.4 f_5)))
-                                           (* 0.4 (+ (+ f_6 (* (sqrt (/ 3.0 5.0)) f_7)) (* 0.4 f_8))))])
-                       (let ([flux-x-f-minus-minus `(* 0.5 (* ,f-minus-minus ,f-minus-minus))]
-                             [flux-x-f-center-minus `(* 0.5 (* ,f-center-minus ,f-center-minus))]
-                             [flux-x-f-plus-minus `(* 0.5 (* ,f-plus-minus ,f-plus-minus))]
-                             [flux-x-f-minus-center `(* 0.5 (* ,f-minus-center ,f-minus-center))]
-                             [flux-x-f-center-center `(* 0.5 (* ,f-center-center ,f-center-center))]
-                             [flux-x-f-plus-center `(* 0.5 (* ,f-plus-center ,f-plus-center))]
-                             [flux-x-f-minus-plus `(* 0.5 (* ,f-minus-plus ,f-minus-plus))]
-                             [flux-x-f-center-plus `(* 0.5 (* ,f-center-plus ,f-center-plus))]
-                             [flux-x-f-plus-plus `(* 0.5 (* ,f-plus-plus ,f-plus-plus))]
-                             [flux-y-f-minus-minus `(* 0.5 (* ,f-minus-minus ,f-minus-minus))]
-                             [flux-y-f-center-minus `(* 0.5 (* ,f-center-minus ,f-center-minus))]
-                             [flux-y-f-plus-minus `(* 0.5 (* ,f-plus-minus ,f-plus-minus))]
-                             [flux-y-f-minus-center `(* 0.5 (* ,f-minus-center ,f-minus-center))]
-                             [flux-y-f-center-center `(* 0.5 (* ,f-center-center ,f-center-center))]
-                             [flux-y-f-plus-center `(* 0.5 (* ,f-plus-center ,f-plus-center))]
-                             [flux-y-f-minus-plus `(* 0.5 (* ,f-minus-plus ,f-minus-plus))]
-                             [flux-y-f-center-plus `(* 0.5 (* ,f-center-plus ,f-center-plus))]
-                             [flux-y-f-plus-plus `(* 0.5 (* ,f-plus-plus ,f-plus-plus))])
+                           [f_minus_center `(- (+ (- f_0 (* (sqrt (/ 3.0 5.0)) f_1)) (* 0.4 f_2)) (* 0.5 (+ (- f_6 (* (sqrt (/ 3.0 5.0)) f_7)) (* 0.4 f_8))))]
+                           [f_center_center `(- (- f_0 (* 0.5 f_2)) (* 0.5 (- f_6 (* 0.5 f_8))))]
+                           [f_plus_center `(- (+ (+ f_0 (* (sqrt (/ 3.0 5.0)) f_1)) (* 0.4 f_2)) (* 0.5 (+ (+ f_6 (* (sqrt (/ 3.0 5.0)) f_7)) (* 0.4 f_8))))]
+                           [f_minus_plus `(+ (+ (- f_0 (* (sqrt (/ 3.0 5.0)) f_1)) (* 0.4 f_2)) (* (sqrt (/ 3.0 5.0)) (+ (- f_3 (* (sqrt (/ 3.0 5.0)) f_4)) (* 0.4 f_5)))
+                                             (* 0.4 (+ (- f_6 (* (sqrt (/ 3.0 5.0)) f_7)) (* 0.4 f_8))))]
+                           [f_center_plus `(+ (- f_0 (* 0.5 f_2)) (* (sqrt (/ 3.0 5.0)) (- f_3 (* 0.5 f_5))) (* 0.4 (- f_6 (* 0.5 f_8))))]
+                           [f_plus_plus `(+ (+ (+ f_0 (* (sqrt (/ 3.0 5.0)) f_1)) (* 0.4 f_2)) (* (sqrt (/ 3.0 5.0)) (+ (+ f_3 (* (sqrt (/ 3.0 5.0)) f_4)) (* 0.4 f_5)))
+                                            (* 0.4 (+ (+ f_6 (* (sqrt (/ 3.0 5.0)) f_7)) (* 0.4 f_8))))])
+                       (let ([flux_x_f_minus_minus `(* 0.5 (* ,f_minus_minus ,f_minus_minus))]
+                             [flux_x_f_center_minus `(* 0.5 (* ,f_center_minus ,f_center_minus))]
+                             [flux_x_f_plus_minus `(* 0.5 (* ,f_plus_minus ,f_plus_minus))]
+                             [flux_x_f_minus_center `(* 0.5 (* ,f_minus_center ,f_minus_center))]
+                             [flux_x_f_center_center `(* 0.5 (* ,f_center_center ,f_center_center))]
+                             [flux_x_f_plus_center `(* 0.5 (* ,f_plus_center ,f_plus_center))]
+                             [flux_x_f_minus_plus `(* 0.5 (* ,f_minus_plus ,f_minus_plus))]
+                             [flux_x_f_center_plus `(* 0.5 (* ,f_center_plus ,f_center_plus))]
+                             [flux_x_f_plus_plus `(* 0.5 (* ,f_plus_plus ,f_plus_plus))]
+                             [flux_y_f_minus_minus `(* 0.5 (* ,f_minus_minus ,f_minus_minus))]
+                             [flux_y_f_center_minus `(* 0.5 (* ,f_center_minus ,f_center_minus))]
+                             [flux_y_f_plus_minus `(* 0.5 (* ,f_plus_minus ,f_plus_minus))]
+                             [flux_y_f_minus_center `(* 0.5 (* ,f_minus_center ,f_minus_center))]
+                             [flux_y_f_center_center `(* 0.5 (* ,f_center_center ,f_center_center))]
+                             [flux_y_f_plus_center `(* 0.5 (* ,f_plus_center ,f_plus_center))]
+                             [flux_y_f_minus_plus `(* 0.5 (* ,f_minus_plus ,f_minus_plus))]
+                             [flux_y_f_center_plus `(* 0.5 (* ,f_center_plus ,f_center_plus))]
+                             [flux_y_f_plus_plus `(* 0.5 (* ,f_plus_plus ,f_plus_plus))])
                          (list
                           (list
                            (list
                             `0.0)
                            (list
-                            `(+ (+ (* (/ 5.0 9.0)
-                                      (+ (+ (* (/ 5.0 9.0) ,flux-x-f-minus-minus)
-                                            (* (/ 8.0 9.0) ,flux-x-f-center-minus))
-                                         (* (/ 5.0 9.0) ,flux-x-f-plus-minus)))
-                                   (* (/ 8.0 9.0)
-                                      (+ (+ (* (/ 5.0 9.0) ,flux-x-f-minus-center)
-                                            (* (/ 8.0 9.0) ,flux-x-f-center-center))
-                                         (* (/ 5.0 9.0) ,flux-x-f-plus-center))))
-                                (* (/ 5.0 9.0)
-                                   (+ (+ (* (/ 5.0 9.0) ,flux-x-f-minus-plus)
-                                         (* (/ 8.0 9.0) ,flux-x-f-center-plus))
-                                      (* (/ 5.0 9.0) ,flux-x-f-plus-plus)))))
+                            `(+ (+ (* (/ 5.0 9.0) (+ (+ (* (/ 5.0 9.0) ,flux_x_f_minus_minus) (* (/ 8.0 9.0) ,flux_x_f_center_minus)) (* (/ 5.0 9.0) ,flux_x_f_plus_minus)))
+                                   (* (/ 8.0 9.0) (+ (+ (* (/ 5.0 9.0) ,flux_x_f_minus_center) (* (/ 8.0 9.0) ,flux_x_f_center_center)) (* (/ 5.0 9.0) ,flux_x_f_plus_center))))
+                                (* (/ 5.0 9.0) (+ (+ (* (/ 5.0 9.0) ,flux_x_f_minus_plus) (* (/ 8.0 9.0) ,flux_x_f_center_plus)) (* (/ 5.0 9.0) ,flux_x_f_plus_plus)))))
                            (list
-                            `(+ (+ (* (/ 5.0 9.0)
-                                      (* (* (/ 5.0 3.0) (sqrt (/ 5.0 3.0)))
-                                         (- ,flux-x-f-plus-minus ,flux-x-f-minus-minus)))
-                                   (* (/ 8.0 9.0)
-                                      (* (* (/ 5.0 3.0) (sqrt (/ 5.0 3.0)))
-                                         (- ,flux-x-f-plus-center ,flux-x-f-minus-center))))
-                                (* (/ 5.0 9.0)
-                                   (* (* (/ 5.0 3.0) (sqrt (/ 5.0 3.0)))
-                                      (- ,flux-x-f-plus-plus ,flux-x-f-minus-plus)))))
+                            `(+ (+ (* (/ 5.0 9.0) (* (* (/ 5.0 3.0) (sqrt (/ 3.0 5.0))) (- ,flux_x_f_plus_minus ,flux_x_f_minus_minus)))
+                                   (* (/ 8.0 9.0) (* (* (/ 5.0 3.0) (sqrt (/ 3.0 5.0))) (- ,flux_x_f_plus_center ,flux_x_f_minus_center))))
+                                (* (/ 5.0 9.0) (* (* (/ 5.0 3.0) (sqrt (/ 3.0 5.0))) (- ,flux_x_f_plus_plus ,flux_x_f_minus_plus)))))
                            (list
                             `0.0)
                            (list
-                            `(* (* (/ 5.0 9.0) (sqrt (/ 5.0 3.0)))
-                                (- (+ (+ (* (/ 5.0 9.0) ,flux-x-f-minus-plus)
-                                         (* (/ 8.0 9.0) ,flux-x-f-center-plus))
-                                      (* (/ 5.0 9.0) ,flux-x-f-plus-plus))
-                                   (+ (+ (* (/ 5.0 9.0) ,flux-x-f-minus-minus)
-                                         (* (/ 8.0 9.0) ,flux-x-f-center-minus))
-                                      (* (/ 5.0 9.0) ,flux-x-f-plus-minus)))))
+                            `(* (* (/ 5.0 9.0) (sqrt (/ 3.0 5.0)))
+                                (- (+ (+ (* (/ 5.0 9.0) ,flux_x_f_minus_plus) (* (/ 8.0 9.0) ,flux_x_f_center_plus)) (* (/ 5.0 9.0) ,flux_x_f_plus_plus))
+                                   (+ (+ (* (/ 5.0 9.0) ,flux_x_f_minus_minus) (* (/ 8.0 9.0) ,flux_x_f_center_minus)) (* (/ 5.0 9.0) ,flux_x_f_plus_minus)))))
                            (list
-                            `(* (* (/ 5.0 9.0) (sqrt (/ 5.0 3.0)))
-                                (- (* (* (/ 5.0 3.0) (sqrt (/ 5.0 3.0)))
-                                      (- ,flux-x-f-plus-plus ,flux-x-f-minus-plus))
-                                   (* (* (/ 5.0 3.0) (sqrt (/ 5.0 3.0)))
-                                      (- ,flux-x-f-plus-minus ,flux-x-f-minus-minus)))))
+                            `(* (* (/ 5.0 9.0) (sqrt (/ 3.0 5.0)))
+                                (- (* (* (/ 5.0 3.0) (sqrt (/ 3.0 5.0))) (- ,flux_x_f_plus_plus ,flux_x_f_minus_plus))
+                                   (* (* (/ 5.0 3.0) (sqrt (/ 3.0 5.0))) (- ,flux_x_f_plus_minus ,flux_x_f_minus_minus)))))
                            (list
                             `0.0)
                            (list
-                            `(+ (+ (* (/ 5.0 9.0)
-                                      (* 0.4
-                                         (+ (+ (* (/ 5.0 9.0) ,flux-x-f-minus-minus)
-                                               (* (/ 8.0 9.0) ,flux-x-f-center-minus))
-                                            (* (/ 5.0 9.0) ,flux-x-f-plus-minus))))
-                                   (- (* (/ 8.0 9.0)
-                                         (* 0.5
-                                            (+ (+ (* (/ 5.0 9.0) ,flux-x-f-minus-center)
-                                                  (* (/ 8.0 9.0) ,flux-x-f-center-center))
-                                               (* (/ 5.0 9.0) ,flux-x-f-plus-center))))))
-                                (* (/ 5.0 9.0)
-                                   (* 0.4
-                                      (+ (+ (* (/ 5.0 9.0) ,flux-x-f-minus-plus)
-                                            (* (/ 8.0 9.0) ,flux-x-f-center-plus))
-                                         (* (/ 5.0 9.0) ,flux-x-f-plus-plus))))))
+                            `(+ (+ (* (/ 5.0 9.0) (* 0.4 (+ (+ (* (/ 5.0 9.0) ,flux_x_f_minus_minus) (* (/ 8.0 9.0) ,flux_x_f_center_minus)) (* (/ 5.0 9.0) ,flux_x_f_plus_minus))))
+                                   (- (* (/ 8.0 9.0) (* 0.5 (+ (+ (* (/ 5.0 9.0) ,flux_x_f_minus_center) (* (/ 8.0 9.0) ,flux_x_f_center_center))
+                                                               (* (/ 5.0 9.0) ,flux_x_f_plus_center))))))
+                                (* (/ 5.0 9.0) (* 0.4 (+ (+ (* (/ 5.0 9.0) ,flux_x_f_minus_plus) (* (/ 8.0 9.0) ,flux_x_f_center_plus)) (* (/ 5.0 9.0) ,flux_x_f_plus_plus))))))
                            (list
-                            `(+ (+ (* (/ 5.0 9.0)
-                                      (* 0.4
-                                         (* (* (/ 5.0 3.0) (sqrt (/ 5.0 3.0)))
-                                            (- ,flux-x-f-plus-minus ,flux-x-f-minus-minus))))
-                                   (- (* (/ 8.0 9.0)
-                                         (* 0.5
-                                            (* (* (/ 5.0 3.0) (sqrt (/ 5.0 3.0)))
-                                               (- ,flux-x-f-plus-center ,flux-x-f-minus-center))))))
-                                (* (/ 5.0 9.0)
-                                   (* 0.4
-                                      (* (* (/ 5.0 3.0) (sqrt (/ 5.0 3.0)))
-                                         (- ,flux-x-f-plus-plus ,flux-x-f-minus-plus)))))))
+                            `(+ (+ (* (/ 5.0 9.0) (* 0.4 (* (* (/ 5.0 3.0) (sqrt (/ 3.0 5.0))) (- ,flux_x_f_plus_minus ,flux_x_f_minus_minus))))
+                                   (- (* (/ 8.0 9.0) (* 0.5 (* (* (/ 5.0 3.0) (sqrt (/ 3.0 5.0))) (- ,flux_x_f_plus_center ,flux_x_f_minus_center))))))
+                                (* (/ 5.0 9.0) (* 0.4 (* (* (/ 5.0 3.0) (sqrt (/ 3.0 5.0))) (- ,flux_x_f_plus_plus ,flux_x_f_minus_plus)))))))
                           (list
                            (list
                             `0.0)
@@ -197,71 +147,54 @@
                            (list
                             `0.0)
                            (list
-                            `(+ (+ (* (/ 5.0 9.0)
-                                      (+ (+ (* (/ 5.0 9.0) ,flux-y-f-minus-minus)
-                                            (* (/ 8.0 9.0) ,flux-y-f-minus-center))
-                                         (* (/ 5.0 9.0) ,flux-y-f-minus-plus)))
-                                   (* (/ 8.0 9.0)
-                                      (+ (+ (* (/ 5.0 9.0) ,flux-y-f-center-minus)
-                                            (* (/ 8.0 9.0) ,flux-y-f-center-center))
-                                         (* (/ 5.0 9.0) ,flux-y-f-center-plus))))
-                                (* (/ 5.0 9.0)
-                                   (+ (+ (* (/ 5.0 9.0) ,flux-y-f-plus-minus)
-                                         (* (/ 8.0 9.0) ,flux-y-f-plus-center))
-                                      (* (/ 5.0 9.0) ,flux-y-f-plus-plus)))))
+                            `(+ (+ (* (/ 5.0 9.0) (+ (+ (* (/ 5.0 9.0) ,flux_y_f_minus_minus) (* (/ 8.0 9.0) ,flux_y_f_minus_center)) (* (/ 5.0 9.0) ,flux_y_f_minus_plus)))
+                                   (* (/ 8.0 9.0) (+ (+ (* (/ 5.0 9.0) ,flux_y_f_center_minus) (* (/ 8.0 9.0) ,flux_y_f_center_center)) (* (/ 5.0 9.0) ,flux_y_f_center_plus))))
+                                (* (/ 5.0 9.0) (+ (+ (* (/ 5.0 9.0) ,flux_y_f_plus_minus) (* (/ 8.0 9.0) ,flux_y_f_plus_center)) (* (/ 5.0 9.0) ,flux_y_f_plus_plus)))))
                            (list
-                            `(* (* (/ 5.0 9.0) (sqrt (/ 5.0 3.0)))
-                                (- (+ (+ (* (/ 5.0 9.0) ,flux-y-f-plus-minus)
-                                         (* (/ 8.0 9.0) ,flux-y-f-plus-center))
-                                      (* (/ 5.0 9.0) ,flux-y-f-plus-plus))
-                                   (+ (+ (* (/ 5.0 9.0) ,flux-y-f-minus-minus)
-                                         (* (/ 8.0 9.0) ,flux-y-f-minus-center))
-                                      (* (/ 5.0 9.0) ,flux-y-f-minus-plus)))))
+                            `(* (* (/ 5.0 9.0) (sqrt (/ 3.0 5.0)))
+                                (- (+ (+ (* (/ 5.0 9.0) ,flux_y_f_plus_minus) (* (/ 8.0 9.0) ,flux_y_f_plus_center)) (* (/ 5.0 9.0) ,flux_y_f_plus_plus))
+                                   (+ (+ (* (/ 5.0 9.0) ,flux_y_f_minus_minus) (* (/ 8.0 9.0) ,flux_y_f_minus_center)) (* (/ 5.0 9.0) ,flux_y_f_minus_plus)))))
                            (list
-                            `(+ (+ (* (/ 5.0 9.0)
-                                      (* 0.4
-                                         (+ (+ (* (/ 5.0 9.0) ,flux-y-f-minus-minus)
-                                               (* (/ 8.0 9.0) ,flux-y-f-minus-center))
-                                            (* (/ 5.0 9.0) ,flux-y-f-minus-plus))))
-                                   (- (* (/ 8.0 9.0)
-                                         (* 0.5
-                                            (+ (+ (* (/ 5.0 9.0) ,flux-y-f-center-minus)
-                                                  (* (/ 8.0 9.0) ,flux-y-f-center-center))
-                                               (* (/ 5.0 9.0) ,flux-y-f-center-plus))))))
-                                (* (/ 5.0 9.0)
-                                   (* 0.4
-                                      (+ (+ (* (/ 5.0 9.0) ,flux-y-f-plus-minus)
-                                            (* (/ 8.0 9.0) ,flux-y-f-plus-center))
-                                         (* (/ 5.0 9.0) ,flux-y-f-plus-plus))))))
+                            `(+ (+ (* (/ 5.0 9.0) (* 0.4 (+ (+ (* (/ 5.0 9.0) ,flux_y_f_minus_minus) (* (/ 8.0 9.0) ,flux_y_f_minus_center)) (* (/ 5.0 9.0) ,flux_y_f_minus_plus))))
+                                   (- (* (/ 8.0 9.0) (* 0.5 (+ (+ (* (/ 5.0 9.0) ,flux_y_f_center_minus) (* (/ 8.0 9.0) ,flux_y_f_center_center))
+                                                               (* (/ 5.0 9.0) ,flux_y_f_center_plus))))))
+                                (* (/ 5.0 9.0) (* 0.4 (+ (+ (* (/ 5.0 9.0) ,flux_y_f_plus_minus) (* (/ 8.0 9.0) ,flux_y_f_plus_center)) (* (/ 5.0 9.0) ,flux_y_f_plus_plus))))))
                            (list
-                            `(+ (+ (* (/ 5.0 9.0)
-                                      (* (* (/ 5.0 3.0) (sqrt (/ 5.0 3.0)))
-                                         (- ,flux-y-f-minus-plus ,flux-y-f-minus-minus)))
-                                   (* (/ 8.0 9.0)
-                                      (* (* (/ 5.0 3.0) (sqrt (/ 5.0 3.0)))
-                                         (- ,flux-y-f-center-plus ,flux-y-f-center-minus))))
-                                (* (/ 5.0 9.0)
-                                   (* (* (/ 5.0 3.0) (sqrt (/ 5.0 3.0)))
-                                      (- ,flux-y-f-plus-plus ,flux-y-f-plus-minus)))))
+                            `(+ (+ (* (/ 5.0 9.0) (* (* (/ 5.0 3.0) (sqrt (/ 3.0 5.0))) (- ,flux_y_f_minus_plus ,flux_y_f_minus_minus)))
+                                   (* (/ 8.0 9.0) (* (* (/ 5.0 3.0) (sqrt (/ 3.0 5.0))) (- ,flux_y_f_center_plus ,flux_y_f_center_minus))))
+                                (* (/ 5.0 9.0) (* (* (/ 5.0 3.0) (sqrt (/ 3.0 5.0))) (- ,flux_y_f_plus_plus ,flux_y_f_plus_minus)))))
                            (list
-                            `(* (* (/ 5.0 9.0) (sqrt (/ 5.0 3.0)))
-                                (- (* (* (/ 5.0 3.0) (sqrt (/ 5.0 3.0)))
-                                      (- ,flux-y-f-plus-plus ,flux-y-f-plus-minus))
-                                   (* (* (/ 5.0 3.0) (sqrt (/ 5.0 3.0)))
-                                      (- ,flux-y-f-minus-plus ,flux-y-f-minus-minus)))))
+                            `(* (* (/ 5.0 9.0) (sqrt (/ 3.0 5.0)))
+                                (- (* (* (/ 5.0 3.0) (sqrt (/ 3.0 5.0))) (- ,flux_y_f_plus_plus ,flux_y_f_plus_minus))
+                                   (* (* (/ 5.0 3.0) (sqrt (/ 3.0 5.0))) (- ,flux_y_f_minus_plus ,flux_y_f_minus_minus)))))
                            (list
-                            `(+ (+ (* (/ 5.0 9.0)
-                                      (* 0.4
-                                         (* (* (/ 5.0 3.0) (sqrt (/ 5.0 3.0)))
-                                            (- ,flux-y-f-minus-plus ,flux-y-f-minus-minus))))
-                                   (- (* (/ 8.0 9.0)
-                                         (* 0.5
-                                            (* (* (/ 5.0 3.0) (sqrt (/ 5.0 3.0)))
-                                               (- ,flux-y-f-center-plus ,flux-y-f-center-minus))))))
-                                (* (/ 5.0 9.0)
-                                   (* 0.4
-                                      (* (* (/ 5.0 3.0) (sqrt (/ 5.0 3.0)))
-                                         (- ,flux-y-f-plus-plus ,flux-y-f-plus-minus))))))))))
+                            `(+ (+ (* (/ 5.0 9.0) (* 0.4 (* (* (/ 5.0 3.0) (sqrt (/ 3.0 5.0))) (- ,flux_y_f_minus_plus ,flux_y_f_minus_minus))))
+                                   (- (* (/ 8.0 9.0) (* 0.5 (* (* (/ 5.0 3.0) (sqrt (/ 3.0 5.0))) (- ,flux_y_f_center_plus ,flux_y_f_center_minus))))))
+                                (* (/ 5.0 9.0) (* 0.4 (* (* (/ 5.0 3.0) (sqrt (/ 3.0 5.0))) (- ,flux_y_f_plus_plus ,flux_y_f_plus_minus))))))))))
+   )
+  )
+
+(define ssp-rk3-2d
+  (hash
+   'name "ssp-rk3"
+   'order 3
+   'stages (list
+            (list
+             (list `(+ f0 (* dt f0_rhs)))
+             (list `(+ (* 0.75 f0) (* 0.25 (+ f1 (* dt f1_rhs)))))
+             (list `(+ (* (/ 1.0 3.0) f0) (* (/ 2.0 3.0) (+ f2 (* dt f2_rhs)))))
+             )
+            (list
+             (list `(+ f0 (* dt f0_rhs)))
+             (list `(+ (* 0.75 f0) (* 0.25 (+ f1 (* dt f1_rhs)))))
+             (list `(+ (* (/ 1.0 3.0) f0) (* (/ 2.0 3.0) (+ f2 (* dt f2_rhs)))))
+             )
+            )
+   'source-stages (list
+                   (list `(+ f0 (* dt f0_rhs)))
+                   (list `(+ (* 0.75 f0) (* 0.25 (+ f1 (* dt f1_rhs)))))
+                   (list `(+ (* (/ 1.0 3.0) f0) (* (/ 2.0 3.0) (+ f2 (* dt f2_rhs)))))
+                   )
    )
   )
 
@@ -282,4 +215,4 @@
                           (list `(/ (- f_Ry f_Ly) (- y_Ry y_Ly)))))
    )
   )
-                    
+                            

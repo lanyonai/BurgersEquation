@@ -1,7 +1,19 @@
-import Mathlib
+/- This proof artifact has been transpiled from the output of Lanyon's internal symbolic theorem-prover, 
+which implements the axioms of IEEE-754 floating-point arithmetic as detailed in https://arxiv.org/abs/2503.13877. -/
+
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Algebra.Order.Group.Unbundled.Abs
+import Mathlib.Algebra.Order.Monoid.Unbundled.MinMax
+import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 set_option linter.unusedVariables false
 set_option linter.unusedTactic false
+set_option linter.unreachableTactic false
+set_option linter.unnecessarySeqFocus false
+set_option linter.unusedSimpArgs false
 set_option maxHeartbeats 1000000
 
 namespace inviscid_burgers_2d
@@ -28,8 +40,9 @@ noncomputable def xFluxExprs (C : Coordinates) (P : Parameters) (U : State) : Fl
   let y := C.y
 
   let f := U.f
+  let expr1 := ((1 / 2 : Real) * f * f)
   {
-    flux_f := ((1 / 2 : Real) * f * f)
+    flux_f := expr1
   }
 
 noncomputable def yFluxExprs (C : Coordinates) (P : Parameters) (U : State) : Flux :=
@@ -37,8 +50,9 @@ noncomputable def yFluxExprs (C : Coordinates) (P : Parameters) (U : State) : Fl
   let y := C.y
 
   let f := U.f
+  let expr1 := ((1 / 2 : Real) * f * f)
   {
-    flux_f := ((1 / 2 : Real) * f * f)
+    flux_f := expr1
   }
 
 noncomputable def fluxes (C : Coordinates) (P : Parameters) (U : State) : Fluxes2D :=
@@ -59,6 +73,7 @@ noncomputable def xWaveSpeedExprs (C : Coordinates) (P : Parameters) (U : State)
   let y := C.y
 
   let f := U.f
+
   {
     mu1 := f
   }
@@ -68,6 +83,7 @@ noncomputable def yWaveSpeedExprs (C : Coordinates) (P : Parameters) (U : State)
   let y := C.y
 
   let f := U.f
+
   {
     mu1 := f
   }
@@ -93,10 +109,11 @@ noncomputable def xFluxJacobianExprs (C : Coordinates) (P : Parameters) (U : Sta
   let y := C.y
 
   let f := U.f
+
   {
     flux_f :=
       {
-        d_f := ((0.0 * f * f) + ((1 / 2 : Real) * 1 * f) + ((1 / 2 : Real) * f * 1))
+        d_f := ((0 * f * f) + ((1 / 2 : Real) * 1 * f) + ((1 / 2 : Real) * f * 1))
       }
   }
 
@@ -105,10 +122,11 @@ noncomputable def yFluxJacobianExprs (C : Coordinates) (P : Parameters) (U : Sta
   let y := C.y
 
   let f := U.f
+
   {
     flux_f :=
       {
-        d_f := ((0.0 * f * f) + ((1 / 2 : Real) * 1 * f) + ((1 / 2 : Real) * f * 1))
+        d_f := ((0 * f * f) + ((1 / 2 : Real) * 1 * f) + ((1 / 2 : Real) * f * 1))
       }
   }
 
@@ -130,6 +148,7 @@ noncomputable def xFluxJacobianEigenExprs (C : Coordinates) (P : Parameters) (U 
   let y := C.y
 
   let f := U.f
+
   {
     lambda1 := f
   }
@@ -139,6 +158,7 @@ noncomputable def yFluxJacobianEigenExprs (C : Coordinates) (P : Parameters) (U 
   let y := C.y
 
   let f := U.f
+
   {
     lambda1 := f
   }
@@ -159,11 +179,11 @@ theorem yHyperbolicity (C : Coordinates) (P : Parameters) (U : State) :
 
 theorem xWaveStability (C : Coordinates) (P : Parameters) (U : State) :
     ((abs (xWaveSpeedExprs C P U).mu1) ≥ (abs (xFluxJacobianEigenExprs C P U).lambda1)) := by
-  . simp [xWaveSpeedExprs, xFluxJacobianEigenExprs]
+  . simp [xWaveSpeedExprs, xFluxJacobianEigenExprs] <;> ring_nf
 
 theorem yWaveStability (C : Coordinates) (P : Parameters) (U : State) :
     ((abs (yWaveSpeedExprs C P U).mu1) ≥ (abs (yFluxJacobianEigenExprs C P U).lambda1)) := by
-  . simp [yWaveSpeedExprs, yFluxJacobianEigenExprs]
+  . simp [yWaveSpeedExprs, yFluxJacobianEigenExprs] <;> ring_nf
 
 structure SpatialGradient where
   f_x : Real
@@ -183,8 +203,9 @@ noncomputable def xDiffusiveFluxExprs (C : Coordinates) (P : Parameters) (U : St
   let f := U.f
   let f_x := DU.f_x
   let f_y := DU.f_y
+
   {
-    diffusive_flux_f := 0.0
+    diffusive_flux_f := 0
   }
 
 noncomputable def yDiffusiveFluxExprs (C : Coordinates) (P : Parameters) (U : State) (DU : SpatialGradient) : DiffusiveFlux :=
@@ -194,8 +215,9 @@ noncomputable def yDiffusiveFluxExprs (C : Coordinates) (P : Parameters) (U : St
   let f := U.f
   let f_x := DU.f_x
   let f_y := DU.f_y
+
   {
-    diffusive_flux_f := 0.0
+    diffusive_flux_f := 0
   }
 
 noncomputable def diffusiveFluxes (C : Coordinates) (P : Parameters) (U : State) (DU : SpatialGradient) : DiffusiveFluxes2D :=
@@ -211,8 +233,7 @@ theorem xDiffusiveFluxConsistency (C : Coordinates) (U : State) (P : Parameters)
         f_y := 0
       }
     ((xDiffusiveFluxExprs C P U DU).diffusive_flux_f) = 0 := by
-  . simp only [xDiffusiveFluxExprs]
-    norm_num
+  . simp only [xDiffusiveFluxExprs] <;> ring_nf
 
 theorem yDiffusiveFluxConsistency (C : Coordinates) (U : State) (P : Parameters) :
     let DU : SpatialGradient :=
@@ -221,8 +242,70 @@ theorem yDiffusiveFluxConsistency (C : Coordinates) (U : State) (P : Parameters)
         f_y := 0
       }
     ((yDiffusiveFluxExprs C P U DU).diffusive_flux_f) = 0 := by
-  . simp only [yDiffusiveFluxExprs]
-    norm_num
+  . simp only [yDiffusiveFluxExprs] <;> ring_nf
+
+structure Source where
+  source_f : Real
+
+noncomputable def SourceExprs (C : Coordinates) (P : Parameters) (U : State) : Source :=
+  let x := C.x
+  let y := C.y
+
+  let f := U.f
+
+  {
+    source_f := 0
+  }
+
+structure SourceSpeed where
+  mu1 : Real
+
+noncomputable def SourceSpeedExprs (C : Coordinates) (P : Parameters) (U : State) : SourceSpeed :=
+  let x := C.x
+  let y := C.y
+
+  let f := U.f
+
+  {
+    mu1 := 0
+  }
+
+structure SourceJacobian where
+  source_f : StateGradient
+
+noncomputable def SourceJacobianExprs (C : Coordinates) (P : Parameters) (U : State) : SourceJacobian :=
+  let x := C.x
+  let y := C.y
+
+  let f := U.f
+
+  {
+    source_f :=
+      {
+        d_f := 0
+      }
+  }
+
+structure SourceJacobianEigen where
+  lambda1 : Real
+
+noncomputable def SourceJacobianEigenExprs (C : Coordinates) (P : Parameters) (U : State) : SourceJacobianEigen :=
+  let x := C.x
+  let y := C.y
+
+  let f := U.f
+
+  {
+    lambda1 := 0
+  }
+
+theorem SourceHyperbolicity (C : Coordinates) (P : Parameters) (U : State) :
+    (∃ r1 : Real, r1 = (SourceJacobianEigenExprs C P U).lambda1) := by
+  . refine ⟨(SourceJacobianEigenExprs C P U).lambda1, rfl⟩
+
+theorem SourceStability (C : Coordinates) (P : Parameters) (U : State) :
+    ((abs (SourceSpeedExprs C P U).mu1) ≥ (abs (SourceJacobianEigenExprs C P U).lambda1)) := by
+  . simp [SourceSpeedExprs, SourceJacobianEigenExprs] <;> ring_nf
 
 end inviscid_burgers_2d
 
@@ -250,16 +333,18 @@ noncomputable def xWaveFamilyExprs (CL : Coordinates) (CR : Coordinates)
   let f_L := UL.f
   let f_R := UR.f
 
+  let expr1 := (f_R - f_L)
+  let expr2 := ((((1 / 2 : Real) * (f_R * f_R)) - ((1 / 2 : Real) * (f_L * f_L))) / (max (abs f_L) (abs f_R)))
+  let expr3 := ((1 / 2 : Real) * (expr1 - expr2))
+  let expr4 := ((1 / 2 : Real) * (expr1 + expr2))
   {
     wave1 :=
       {
-        wave_f := ((1 / 2 : Real) * ((f_R - f_L) - ((((1 / 2 : Real) * (f_R * f_R)) - ((1 / 2 : Real) * (f_L * f_L))) /
-          (max (abs f_L) (abs f_R)))))
+        wave_f := expr3
       }
     wave2 :=
       {
-        wave_f := ((1 / 2 : Real) * ((f_R - f_L) + ((((1 / 2 : Real) * (f_R * f_R)) - ((1 / 2 : Real) * (f_L * f_L))) /
-          (max (abs f_L) (abs f_R)))))
+        wave_f := expr4
       }
   }
 
@@ -272,16 +357,18 @@ noncomputable def yWaveFamilyExprs (CL : Coordinates) (CR : Coordinates)
   let f_L := UL.f
   let f_R := UR.f
 
+  let expr1 := (f_R - f_L)
+  let expr2 := ((((1 / 2 : Real) * (f_R * f_R)) - ((1 / 2 : Real) * (f_L * f_L))) / (max (abs f_L) (abs f_R)))
+  let expr3 := ((1 / 2 : Real) * (expr1 - expr2))
+  let expr4 := ((1 / 2 : Real) * (expr1 + expr2))
   {
     wave1 :=
       {
-        wave_f := ((1 / 2 : Real) * ((f_R - f_L) - ((((1 / 2 : Real) * (f_R * f_R)) - ((1 / 2 : Real) * (f_L * f_L))) /
-          (max (abs f_L) (abs f_R)))))
+        wave_f := expr3
       }
     wave2 :=
       {
-        wave_f := ((1 / 2 : Real) * ((f_R - f_L) + ((((1 / 2 : Real) * (f_R * f_R)) - ((1 / 2 : Real) * (f_L * f_L))) /
-          (max (abs f_L) (abs f_R)))))
+        wave_f := expr4
       }
   }
 
@@ -293,26 +380,18 @@ noncomputable def waves (CL : Coordinates) (CR : Coordinates)
   }
 
 theorem xWaveConsistency (C : Coordinates) (U : State) (P : Parameters) :
-    ((xWaveFamilyExprs C C U U P).wave1.wave_f) = 0.0 ∧
-    ((xWaveFamilyExprs C C U U P).wave2.wave_f) = 0.0 := by
+    ((xWaveFamilyExprs C C U U P).wave1.wave_f) = 0 ∧
+    ((xWaveFamilyExprs C C U U P).wave2.wave_f) = 0 := by
   constructor
-  . simp [xWaveFamilyExprs]
-    ring_nf
-    field_simp
-  . simp [xWaveFamilyExprs]
-    ring_nf
-    field_simp
+  . simp [xWaveFamilyExprs] <;> ring_nf <;> field_simp
+  . simp [xWaveFamilyExprs] <;> ring_nf <;> field_simp
 
 theorem yWaveConsistency (C : Coordinates) (U : State) (P : Parameters) :
-    ((yWaveFamilyExprs C C U U P).wave1.wave_f) = 0.0 ∧
-    ((yWaveFamilyExprs C C U U P).wave2.wave_f) = 0.0 := by
+    ((yWaveFamilyExprs C C U U P).wave1.wave_f) = 0 ∧
+    ((yWaveFamilyExprs C C U U P).wave2.wave_f) = 0 := by
   constructor
-  . simp [yWaveFamilyExprs]
-    ring_nf
-    field_simp
-  . simp [yWaveFamilyExprs]
-    ring_nf
-    field_simp
+  . simp [yWaveFamilyExprs] <;> ring_nf <;> field_simp
+  . simp [yWaveFamilyExprs] <;> ring_nf <;> field_simp
 
 structure StateJump where
   jump_f : Real
@@ -370,14 +449,12 @@ noncomputable def waveSums (CL : Coordinates) (CR : Coordinates)
 theorem xWaveJumpCondition (CL : Coordinates) (CR : Coordinates)
     (UL : State) (UR : State) (P : Parameters) :
     ((xStateJumpExprs UL UR).jump_f = (xWaveSumExprs CL CR UL UR P).wave_sum_f) := by
-  . simp [xStateJumpExprs, xWaveSumExprs, xWaveFamilyExprs]
-    ring_nf
+  . simp [xStateJumpExprs, xWaveSumExprs, xWaveFamilyExprs] <;> (ring_nf)
 
 theorem yWaveJumpCondition (CL : Coordinates) (CR : Coordinates)
     (UL : State) (UR : State) (P : Parameters) :
     ((yStateJumpExprs UL UR).jump_f = (yWaveSumExprs CL CR UL UR P).wave_sum_f) := by
-  . simp [yStateJumpExprs, yWaveSumExprs, yWaveFamilyExprs]
-    ring_nf
+  . simp [yStateJumpExprs, yWaveSumExprs, yWaveFamilyExprs] <;> (ring_nf)
 
 structure SpeedFamily where
   speed1 : Real
@@ -396,9 +473,11 @@ noncomputable def xSpeedFamilyExprs (CL : Coordinates) (CR : Coordinates)
   let f_L := UL.f
   let f_R := UR.f
 
+  let expr1 := (max (abs f_L) (abs f_R))
+  let expr2 := (-(expr1))
   {
-    speed1 := -((max (abs f_L) (abs f_R)))
-    speed2 := (max (abs f_L) (abs f_R))
+    speed1 := expr2
+    speed2 := expr1
   }
 
 noncomputable def ySpeedFamilyExprs (CL : Coordinates) (CR : Coordinates)
@@ -410,9 +489,11 @@ noncomputable def ySpeedFamilyExprs (CL : Coordinates) (CR : Coordinates)
   let f_L := UL.f
   let f_R := UR.f
 
+  let expr1 := (max (abs f_L) (abs f_R))
+  let expr2 := (-(expr1))
   {
-    speed1 := -((max (abs f_L) (abs f_R)))
-    speed2 := (max (abs f_L) (abs f_R))
+    speed1 := expr2
+    speed2 := expr1
   }
 
 noncomputable def speeds (CL : Coordinates) (CR : Coordinates)
@@ -433,32 +514,32 @@ noncomputable def xLeftFluctuationExprs (CL : Coordinates) (CR : Coordinates)
     (UL : State) (UR : State) (P : Parameters) : Fluctuation :=
   {
     fluctuation_f := 
-      ((xWaveFamilyExprs CL CR UL UR P).wave1.wave_f * (min (xSpeedFamilyExprs CL CR UL UR P).speed1 0.0)) + 
-      ((xWaveFamilyExprs CL CR UL UR P).wave2.wave_f * (min (xSpeedFamilyExprs CL CR UL UR P).speed2 0.0))
+      ((xWaveFamilyExprs CL CR UL UR P).wave1.wave_f * (min (xSpeedFamilyExprs CL CR UL UR P).speed1 0)) + 
+      ((xWaveFamilyExprs CL CR UL UR P).wave2.wave_f * (min (xSpeedFamilyExprs CL CR UL UR P).speed2 0))
   }
 
 noncomputable def yLeftFluctuationExprs (CL : Coordinates) (CR : Coordinates)
     (UL : State) (UR : State) (P : Parameters) : Fluctuation :=
   {
     fluctuation_f := 
-      ((yWaveFamilyExprs CL CR UL UR P).wave1.wave_f * (min (ySpeedFamilyExprs CL CR UL UR P).speed1 0.0)) + 
-      ((yWaveFamilyExprs CL CR UL UR P).wave2.wave_f * (min (ySpeedFamilyExprs CL CR UL UR P).speed2 0.0))
+      ((yWaveFamilyExprs CL CR UL UR P).wave1.wave_f * (min (ySpeedFamilyExprs CL CR UL UR P).speed1 0)) + 
+      ((yWaveFamilyExprs CL CR UL UR P).wave2.wave_f * (min (ySpeedFamilyExprs CL CR UL UR P).speed2 0))
   }
 
 noncomputable def xRightFluctuationExprs (CL : Coordinates) (CR : Coordinates)
     (UL : State) (UR : State) (P : Parameters) : Fluctuation :=
   {
     fluctuation_f := 
-      ((xWaveFamilyExprs CL CR UL UR P).wave1.wave_f * (max (xSpeedFamilyExprs CL CR UL UR P).speed1 0.0)) + 
-      ((xWaveFamilyExprs CL CR UL UR P).wave2.wave_f * (max (xSpeedFamilyExprs CL CR UL UR P).speed2 0.0))
+      ((xWaveFamilyExprs CL CR UL UR P).wave1.wave_f * (max (xSpeedFamilyExprs CL CR UL UR P).speed1 0)) + 
+      ((xWaveFamilyExprs CL CR UL UR P).wave2.wave_f * (max (xSpeedFamilyExprs CL CR UL UR P).speed2 0))
   }
 
 noncomputable def yRightFluctuationExprs (CL : Coordinates) (CR : Coordinates)
     (UL : State) (UR : State) (P : Parameters) : Fluctuation :=
   {
     fluctuation_f := 
-      ((yWaveFamilyExprs CL CR UL UR P).wave1.wave_f * (max (ySpeedFamilyExprs CL CR UL UR P).speed1 0.0)) + 
-      ((yWaveFamilyExprs CL CR UL UR P).wave2.wave_f * (max (ySpeedFamilyExprs CL CR UL UR P).speed2 0.0))
+      ((yWaveFamilyExprs CL CR UL UR P).wave1.wave_f * (max (ySpeedFamilyExprs CL CR UL UR P).speed1 0)) + 
+      ((yWaveFamilyExprs CL CR UL UR P).wave2.wave_f * (max (ySpeedFamilyExprs CL CR UL UR P).speed2 0))
   }
 
 noncomputable def leftFluctuations (CL : Coordinates) (CR : Coordinates)
@@ -476,28 +557,20 @@ noncomputable def rightFluctuations (CL : Coordinates) (CR : Coordinates)
   }
 
 theorem xLeftFluctuationsConsistent (C : Coordinates) (U : State) (P : Parameters) :
-    ((xLeftFluctuationExprs C C U U P).fluctuation_f) = 0.0 := by
-  . simp [xLeftFluctuationExprs, xWaveFamilyExprs, xSpeedFamilyExprs]
-    ring_nf
-    field_simp
+    ((xLeftFluctuationExprs C C U U P).fluctuation_f) = 0 := by
+  . simp [xLeftFluctuationExprs, xWaveFamilyExprs, xSpeedFamilyExprs] <;> ring_nf <;> field_simp
 
 theorem yLeftFluctuationsConsistent (C : Coordinates) (U : State) (P : Parameters) :
-    ((yLeftFluctuationExprs C C U U P).fluctuation_f) = 0.0 := by
-  . simp [yLeftFluctuationExprs, yWaveFamilyExprs, ySpeedFamilyExprs]
-    ring_nf
-    field_simp
+    ((yLeftFluctuationExprs C C U U P).fluctuation_f) = 0 := by
+  . simp [yLeftFluctuationExprs, yWaveFamilyExprs, ySpeedFamilyExprs] <;> ring_nf <;> field_simp
 
 theorem xRightFluctuationsConsistent (C : Coordinates) (U : State) (P : Parameters) :
-    ((xRightFluctuationExprs C C U U P).fluctuation_f) = 0.0 := by
-  . simp [xRightFluctuationExprs, xWaveFamilyExprs, xSpeedFamilyExprs]
-    ring_nf
-    field_simp
+    ((xRightFluctuationExprs C C U U P).fluctuation_f) = 0 := by
+  . simp [xRightFluctuationExprs, xWaveFamilyExprs, xSpeedFamilyExprs] <;> ring_nf <;> field_simp
 
 theorem yRightFluctuationsConsistent (C : Coordinates) (U : State) (P : Parameters) :
-    ((yRightFluctuationExprs C C U U P).fluctuation_f) = 0.0 := by
-  . simp [yRightFluctuationExprs, yWaveFamilyExprs, ySpeedFamilyExprs]
-    ring_nf
-    field_simp
+    ((yRightFluctuationExprs C C U U P).fluctuation_f) = 0 := by
+  . simp [yRightFluctuationExprs, yWaveFamilyExprs, ySpeedFamilyExprs] <;> ring_nf <;> field_simp
 
 structure FluxJump where
   flux_jump_f : Real
@@ -551,9 +624,20 @@ noncomputable def fluctuationSums (CL : Coordinates) (CR : Coordinates)
     yFluctuationSum := yFluctuationSumExprs CL CR UL UR P
   }
 
+lemma two_wave_flux_jump (sL sR J F w1 w2 : Real) (gap : sR - sL ≠ 0)
+    (h1 : w1 = (1 / 2 : Real) * J + ((1 / 2 : Real) * ((sL + sR) * J) - F) / (sR - sL))
+    (h2 : w2 = (1 / 2 : Real) * J - ((1 / 2 : Real) * ((sL + sR) * J) - F) / (sR - sL)) :
+    F = w1 * sL + w2 * sR := by
+  subst h1 h2
+  field_simp
+  ring
+
+lemma Rinv_sym_gap (a : Real) : (a - -a)⁻¹ = (1 / 2 : Real) * a⁻¹ := by
+  rw [show a - -a = 2 * a by ring, mul_inv]
+  ring
+
 theorem xFluxConservative (CL : Coordinates) (CR : Coordinates)
-    (UL : State) (UR : State) (P : Parameters)
-    (Speed1Nondegenerate : (
+    (UL : State) (UR : State) (P : Parameters) (SpeedGapNondegenerate : (
       let x_L := CL.x
       let x_R := CR.x
       let y_L := CL.y
@@ -561,28 +645,30 @@ theorem xFluxConservative (CL : Coordinates) (CR : Coordinates)
       let f_L := UL.f
       let f_R := UR.f
 
-      (-((max (abs f_L) (abs f_R))) ≠ 0)))
-    (Speed2Nondegenerate : (
-      let x_L := CL.x
-      let x_R := CR.x
-      let y_L := CL.y
-      let y_R := CR.y
-      let f_L := UL.f
-      let f_R := UR.f
-
-      ((max (abs f_L) (abs f_R)) ≠ 0))) : 
-    ((xFluxJumpExprs CL CR UL UR P).flux_jump_f = (xFluctuationSumExprs CL CR UL UR P).fluctuation_sum_f) := by
-  . simp [xFluxJumpExprs, xFluctuationSumExprs]
-    simp [xFluxExprs, xLeftFluctuationExprs, xRightFluctuationExprs]
-    ring_nf
-    simp [xWaveFamilyExprs, xSpeedFamilyExprs]
-    repeat field_simp [Speed1Nondegenerate, Speed2Nondegenerate]
-    ring_nf
-    repeat field_simp [Speed1Nondegenerate, Speed2Nondegenerate]
+      let expr1 := (max (abs f_L) (abs f_R))
+      let expr2 := (-(expr1))
+      (expr1 - expr2 ≠ 0))) :    ((xFluxJumpExprs CL CR UL UR P).flux_jump_f = (xFluctuationSumExprs CL CR UL UR P).fluctuation_sum_f) := by 
+    set sL := (xSpeedFamilyExprs CL CR UL UR P).speed1 with hsL
+    set sR := (xSpeedFamilyExprs CL CR UL UR P).speed2 with hsR
+    have gap : sR - sL ≠ 0 := by simpa only [hsL, hsR, xSpeedFamilyExprs]
+      using SpeedGapNondegenerate
+    have fluctuationSum : ∀ w1 w2 : ℝ,
+      w1 * min sL 0 + w2 * min sR 0 + (w1 * max sL 0 + w2 * max sR 0)
+      = w1 * sL + w2 * sR := by
+      intro w1 w2
+      linear_combination w1 * min_add_max sL 0 + w2 * min_add_max sR 0
+    . calc (xFluxJumpExprs CL CR UL UR P).flux_jump_f
+        = (xWaveFamilyExprs CL CR UL UR P).wave1.wave_f * sL + (xWaveFamilyExprs CL CR UL UR P).wave2.wave_f * sR :=
+              two_wave_flux_jump sL sR (xStateJumpExprs UL UR).jump_f _ _ _ gap
+                (by simp only [hsL, hsR, xWaveFamilyExprs, xSpeedFamilyExprs, xStateJumpExprs,
+                      xFluxJumpExprs, xFluxExprs, div_eq_mul_inv, Rinv_sym_gap] <;> first | rfl | ring)
+                (by simp only [hsL, hsR, xWaveFamilyExprs, xSpeedFamilyExprs, xStateJumpExprs,
+                      xFluxJumpExprs, xFluxExprs, div_eq_mul_inv, Rinv_sym_gap] <;> first | rfl | ring)
+      _ = (xFluctuationSumExprs CL CR UL UR P).fluctuation_sum_f :=
+                  (fluctuationSum _ _).symm
 
 theorem yFluxConservative (CL : Coordinates) (CR : Coordinates)
-    (UL : State) (UR : State) (P : Parameters)
-    (Speed1Nondegenerate : (
+    (UL : State) (UR : State) (P : Parameters) (SpeedGapNondegenerate : (
       let x_L := CL.x
       let x_R := CR.x
       let y_L := CL.y
@@ -590,24 +676,27 @@ theorem yFluxConservative (CL : Coordinates) (CR : Coordinates)
       let f_L := UL.f
       let f_R := UR.f
 
-      (-((max (abs f_L) (abs f_R))) ≠ 0)))
-    (Speed2Nondegenerate : (
-      let x_L := CL.x
-      let x_R := CR.x
-      let y_L := CL.y
-      let y_R := CR.y
-      let f_L := UL.f
-      let f_R := UR.f
-
-      ((max (abs f_L) (abs f_R)) ≠ 0))) : 
-    ((yFluxJumpExprs CL CR UL UR P).flux_jump_f = (yFluctuationSumExprs CL CR UL UR P).fluctuation_sum_f) := by
-  . simp [yFluxJumpExprs, yFluctuationSumExprs]
-    simp [yFluxExprs, yLeftFluctuationExprs, yRightFluctuationExprs]
-    ring_nf
-    simp [yWaveFamilyExprs, ySpeedFamilyExprs]
-    repeat field_simp [Speed1Nondegenerate, Speed2Nondegenerate]
-    ring_nf
-    repeat field_simp [Speed1Nondegenerate, Speed2Nondegenerate]
+      let expr1 := (max (abs f_L) (abs f_R))
+      let expr2 := (-(expr1))
+      (expr1 - expr2 ≠ 0))) :    ((yFluxJumpExprs CL CR UL UR P).flux_jump_f = (yFluctuationSumExprs CL CR UL UR P).fluctuation_sum_f) := by 
+    set sL := (ySpeedFamilyExprs CL CR UL UR P).speed1 with hsL
+    set sR := (ySpeedFamilyExprs CL CR UL UR P).speed2 with hsR
+    have gap : sR - sL ≠ 0 := by simpa only [hsL, hsR, ySpeedFamilyExprs]
+      using SpeedGapNondegenerate
+    have fluctuationSum : ∀ w1 w2 : ℝ,
+      w1 * min sL 0 + w2 * min sR 0 + (w1 * max sL 0 + w2 * max sR 0)
+      = w1 * sL + w2 * sR := by
+      intro w1 w2
+      linear_combination w1 * min_add_max sL 0 + w2 * min_add_max sR 0
+    . calc (yFluxJumpExprs CL CR UL UR P).flux_jump_f
+        = (yWaveFamilyExprs CL CR UL UR P).wave1.wave_f * sL + (yWaveFamilyExprs CL CR UL UR P).wave2.wave_f * sR :=
+              two_wave_flux_jump sL sR (yStateJumpExprs UL UR).jump_f _ _ _ gap
+                (by simp only [hsL, hsR, yWaveFamilyExprs, ySpeedFamilyExprs, yStateJumpExprs,
+                      yFluxJumpExprs, yFluxExprs, div_eq_mul_inv, Rinv_sym_gap] <;> first | rfl | ring)
+                (by simp only [hsL, hsR, yWaveFamilyExprs, ySpeedFamilyExprs, yStateJumpExprs,
+                      yFluxJumpExprs, yFluxExprs, div_eq_mul_inv, Rinv_sym_gap] <;> first | rfl | ring)
+      _ = (yFluctuationSumExprs CL CR UL UR P).fluctuation_sum_f :=
+                  (fluctuationSum _ _).symm
 
 end inviscid_burgers_2d_lax_friedrichs
 
@@ -730,7 +819,7 @@ theorem xLeftModalReconstructionConsistent (xi : Real) (eta : Real) (C : Coordin
         dg_state_f_3 := 0
       }
     ((xLeftModalReconstructionExprs xi eta C P U_DG).dg_reconstruction_f) = U.f := by
-  . simp [xLeftModalReconstructionExprs]
+  . simp [xLeftModalReconstructionExprs] <;> ring_nf <;> field_simp
 
 theorem yLeftModalReconstructionConsistent (xi : Real) (eta : Real) (C : Coordinates) (U : State)
     (P : Parameters) :
@@ -742,7 +831,7 @@ theorem yLeftModalReconstructionConsistent (xi : Real) (eta : Real) (C : Coordin
         dg_state_f_3 := 0
       }
     ((yLeftModalReconstructionExprs xi eta C P U_DG).dg_reconstruction_f) = U.f := by
-  . simp [yLeftModalReconstructionExprs]
+  . simp [yLeftModalReconstructionExprs] <;> ring_nf <;> field_simp
 
 theorem xRightModalReconstructionConsistent (xi : Real) (eta : Real) (C : Coordinates) (U : State)
     (P : Parameters) :
@@ -754,7 +843,7 @@ theorem xRightModalReconstructionConsistent (xi : Real) (eta : Real) (C : Coordi
         dg_state_f_3 := 0
       }
     ((xRightModalReconstructionExprs xi eta C P U_DG).dg_reconstruction_f) = U.f := by
-  . simp [xRightModalReconstructionExprs]
+  . simp [xRightModalReconstructionExprs] <;> ring_nf <;> field_simp
 
 theorem yRightModalReconstructionConsistent (xi : Real) (eta : Real) (C : Coordinates) (U : State)
     (P : Parameters) :
@@ -766,7 +855,7 @@ theorem yRightModalReconstructionConsistent (xi : Real) (eta : Real) (C : Coordi
         dg_state_f_3 := 0
       }
     ((yRightModalReconstructionExprs xi eta C P U_DG).dg_reconstruction_f) = U.f := by
-  . simp [yRightModalReconstructionExprs]
+  . simp [yRightModalReconstructionExprs] <;> ring_nf <;> field_simp
 
 theorem xLeftModalReconstructionLinearityPreservation (xi : Real) (eta : Real) (C : Coordinates) (U : State)
     (P : Parameters) (D : Real):
@@ -778,7 +867,7 @@ theorem xLeftModalReconstructionLinearityPreservation (xi : Real) (eta : Real) (
         dg_state_f_3 := 0
       }
     ((xLeftModalReconstructionExprs xi eta C P U_DG).dg_reconstruction_f) = U.f - D := by
-  . simp [xLeftModalReconstructionExprs]
+  . simp [xLeftModalReconstructionExprs] <;> ring_nf <;> field_simp
 
 theorem yLeftModalReconstructionLinearityPreservation (xi : Real) (eta : Real) (C : Coordinates) (U : State)
     (P : Parameters) (D : Real):
@@ -790,7 +879,7 @@ theorem yLeftModalReconstructionLinearityPreservation (xi : Real) (eta : Real) (
         dg_state_f_3 := 0
       }
     ((yLeftModalReconstructionExprs xi eta C P U_DG).dg_reconstruction_f) = U.f - D := by
-  . simp [yLeftModalReconstructionExprs]
+  . simp [yLeftModalReconstructionExprs] <;> ring_nf <;> field_simp
 
 theorem xRightModalReconstructionLinearityPreservation (xi : Real) (eta : Real) (C : Coordinates) (U : State)
     (P : Parameters) (D : Real):
@@ -802,7 +891,7 @@ theorem xRightModalReconstructionLinearityPreservation (xi : Real) (eta : Real) 
         dg_state_f_3 := 0
       }
     ((xRightModalReconstructionExprs xi eta C P U_DG).dg_reconstruction_f) = U.f + D := by
-  . simp [xRightModalReconstructionExprs]
+  . simp [xRightModalReconstructionExprs] <;> ring_nf <;> field_simp
 
 theorem yRightModalReconstructionLinearityPreservation (xi : Real) (eta : Real) (C : Coordinates) (U : State)
     (P : Parameters) (D : Real):
@@ -814,7 +903,7 @@ theorem yRightModalReconstructionLinearityPreservation (xi : Real) (eta : Real) 
         dg_state_f_3 := 0
       }
     ((yRightModalReconstructionExprs xi eta C P U_DG).dg_reconstruction_f) = U.f + D := by
-  . simp [yRightModalReconstructionExprs]
+  . simp [yRightModalReconstructionExprs] <;> ring_nf <;> field_simp
 
 structure VolumeIntegral where
   dg_volume_integral_f_0 : Real
@@ -834,25 +923,26 @@ noncomputable def xVolumeIntegralExprs  (C : Coordinates) (P : Parameters) (U_DG
   let f_2 := U_DG.dg_state_f_2
   let f_3 := U_DG.dg_state_f_3
 
+  let expr1 := (1 / (Real.sqrt 3))
+  let expr2 := (expr1 * f_1)
+  let expr3 := (f_0 - expr2)
+  let expr4 := (expr1 * f_2)
+  let expr5 := ((1 / 3) * f_3)
+  let expr6 := ((expr3 - expr4) + expr5)
+  let expr7 := ((1 / 2 : Real) * (expr6 * expr6))
+  let expr8 := (((f_0 - expr4) + expr2) - expr5)
+  let expr9 := ((1 / 2 : Real) * (expr8 * expr8))
+  let expr10 := (expr7 + expr9)
+  let expr11 := ((expr3 + expr4) - expr5)
+  let expr12 := ((1 / 2 : Real) * (expr11 * expr11))
+  let expr13 := (((f_0 + expr2) + expr4) + expr5)
+  let expr14 := ((1 / 2 : Real) * (expr13 * expr13))
+  let expr15 := ((expr10 + expr12) + expr14)
   {
-    dg_volume_integral_f_0 := 0.0
-    dg_volume_integral_f_1 := (((((1 / 2 : Real) * ((((f_0 - ((1 / (Real.sqrt 3)) * f_1)) - ((1 / (Real.sqrt 3)) * f_2))
-      + ((1 / 3) * f_3)) * (((f_0 - ((1 / (Real.sqrt 3)) * f_1)) - ((1 / (Real.sqrt 3)) * f_2)) + ((1 / 3) * f_3)))) +
-      ((1 / 2 : Real) * ((((f_0 - ((1 / (Real.sqrt 3)) * f_2)) + ((1 / (Real.sqrt 3)) * f_1)) - ((1 / 3) * f_3)) *
-      (((f_0 - ((1 / (Real.sqrt 3)) * f_2)) + ((1 / (Real.sqrt 3)) * f_1)) - ((1 / 3) * f_3))))) + ((1 / 2 : Real) *
-      ((((f_0 - ((1 / (Real.sqrt 3)) * f_1)) + ((1 / (Real.sqrt 3)) * f_2)) - ((1 / 3) * f_3)) * (((f_0 - ((1 /
-      (Real.sqrt 3)) * f_1)) + ((1 / (Real.sqrt 3)) * f_2)) - ((1 / 3) * f_3))))) + ((1 / 2 : Real) * ((((f_0 + ((1 /
-      (Real.sqrt 3)) * f_1)) + ((1 / (Real.sqrt 3)) * f_2)) + ((1 / 3) * f_3)) * (((f_0 + ((1 / (Real.sqrt 3)) * f_1)) +
-      ((1 / (Real.sqrt 3)) * f_2)) + ((1 / 3) * f_3)))))
-    dg_volume_integral_f_2 := 0.0
-    dg_volume_integral_f_3 := ((1 / (Real.sqrt 3)) * ((((1 / 2 : Real) * ((((f_0 - ((1 / (Real.sqrt 3)) * f_1)) + ((1 /
-      (Real.sqrt 3)) * f_2)) - ((1 / 3) * f_3)) * (((f_0 - ((1 / (Real.sqrt 3)) * f_1)) + ((1 / (Real.sqrt 3)) * f_2)) -
-      ((1 / 3) * f_3)))) + ((1 / 2 : Real) * ((((f_0 + ((1 / (Real.sqrt 3)) * f_1)) + ((1 / (Real.sqrt 3)) * f_2)) + ((1
-      / 3) * f_3)) * (((f_0 + ((1 / (Real.sqrt 3)) * f_1)) + ((1 / (Real.sqrt 3)) * f_2)) + ((1 / 3) * f_3))))) - (((1 /
-      2 : Real) * ((((f_0 - ((1 / (Real.sqrt 3)) * f_1)) - ((1 / (Real.sqrt 3)) * f_2)) + ((1 / 3) * f_3)) * (((f_0 -
-      ((1 / (Real.sqrt 3)) * f_1)) - ((1 / (Real.sqrt 3)) * f_2)) + ((1 / 3) * f_3)))) + ((1 / 2 : Real) * ((((f_0 - ((1
-      / (Real.sqrt 3)) * f_2)) + ((1 / (Real.sqrt 3)) * f_1)) - ((1 / 3) * f_3)) * (((f_0 - ((1 / (Real.sqrt 3)) * f_2))
-      + ((1 / (Real.sqrt 3)) * f_1)) - ((1 / 3) * f_3)))))))
+    dg_volume_integral_f_0 := 0
+    dg_volume_integral_f_1 := expr15
+    dg_volume_integral_f_2 := 0
+    dg_volume_integral_f_3 := (expr1 * ((expr12 + expr14) - expr10))
   }
 
 noncomputable def yVolumeIntegralExprs  (C : Coordinates) (P : Parameters) (U_DG : ModalState) : VolumeIntegral :=
@@ -863,25 +953,26 @@ noncomputable def yVolumeIntegralExprs  (C : Coordinates) (P : Parameters) (U_DG
   let f_2 := U_DG.dg_state_f_2
   let f_3 := U_DG.dg_state_f_3
 
+  let expr1 := (1 / (Real.sqrt 3))
+  let expr2 := (expr1 * f_1)
+  let expr3 := (f_0 - expr2)
+  let expr4 := (expr1 * f_2)
+  let expr5 := ((1 / 3) * f_3)
+  let expr6 := ((expr3 - expr4) + expr5)
+  let expr7 := ((1 / 2 : Real) * (expr6 * expr6))
+  let expr8 := (((f_0 - expr4) + expr2) - expr5)
+  let expr9 := ((1 / 2 : Real) * (expr8 * expr8))
+  let expr10 := (expr7 + expr9)
+  let expr11 := ((expr3 + expr4) - expr5)
+  let expr12 := ((1 / 2 : Real) * (expr11 * expr11))
+  let expr13 := (((f_0 + expr2) + expr4) + expr5)
+  let expr14 := ((1 / 2 : Real) * (expr13 * expr13))
+  let expr15 := ((expr10 + expr12) + expr14)
   {
-    dg_volume_integral_f_0 := 0.0
-    dg_volume_integral_f_1 := 0.0
-    dg_volume_integral_f_2 := (((((1 / 2 : Real) * ((((f_0 - ((1 / (Real.sqrt 3)) * f_1)) - ((1 / (Real.sqrt 3)) * f_2))
-      + ((1 / 3) * f_3)) * (((f_0 - ((1 / (Real.sqrt 3)) * f_1)) - ((1 / (Real.sqrt 3)) * f_2)) + ((1 / 3) * f_3)))) +
-      ((1 / 2 : Real) * ((((f_0 - ((1 / (Real.sqrt 3)) * f_2)) + ((1 / (Real.sqrt 3)) * f_1)) - ((1 / 3) * f_3)) *
-      (((f_0 - ((1 / (Real.sqrt 3)) * f_2)) + ((1 / (Real.sqrt 3)) * f_1)) - ((1 / 3) * f_3))))) + ((1 / 2 : Real) *
-      ((((f_0 - ((1 / (Real.sqrt 3)) * f_1)) + ((1 / (Real.sqrt 3)) * f_2)) - ((1 / 3) * f_3)) * (((f_0 - ((1 /
-      (Real.sqrt 3)) * f_1)) + ((1 / (Real.sqrt 3)) * f_2)) - ((1 / 3) * f_3))))) + ((1 / 2 : Real) * ((((f_0 + ((1 /
-      (Real.sqrt 3)) * f_1)) + ((1 / (Real.sqrt 3)) * f_2)) + ((1 / 3) * f_3)) * (((f_0 + ((1 / (Real.sqrt 3)) * f_1)) +
-      ((1 / (Real.sqrt 3)) * f_2)) + ((1 / 3) * f_3)))))
-    dg_volume_integral_f_3 := ((1 / (Real.sqrt 3)) * ((((1 / 2 : Real) * ((((f_0 - ((1 / (Real.sqrt 3)) * f_1)) + ((1 /
-      (Real.sqrt 3)) * f_2)) - ((1 / 3) * f_3)) * (((f_0 - ((1 / (Real.sqrt 3)) * f_1)) + ((1 / (Real.sqrt 3)) * f_2)) -
-      ((1 / 3) * f_3)))) + ((1 / 2 : Real) * ((((f_0 + ((1 / (Real.sqrt 3)) * f_1)) + ((1 / (Real.sqrt 3)) * f_2)) + ((1
-      / 3) * f_3)) * (((f_0 + ((1 / (Real.sqrt 3)) * f_1)) + ((1 / (Real.sqrt 3)) * f_2)) + ((1 / 3) * f_3))))) - (((1 /
-      2 : Real) * ((((f_0 - ((1 / (Real.sqrt 3)) * f_1)) - ((1 / (Real.sqrt 3)) * f_2)) + ((1 / 3) * f_3)) * (((f_0 -
-      ((1 / (Real.sqrt 3)) * f_1)) - ((1 / (Real.sqrt 3)) * f_2)) + ((1 / 3) * f_3)))) + ((1 / 2 : Real) * ((((f_0 - ((1
-      / (Real.sqrt 3)) * f_2)) + ((1 / (Real.sqrt 3)) * f_1)) - ((1 / 3) * f_3)) * (((f_0 - ((1 / (Real.sqrt 3)) * f_2))
-      + ((1 / (Real.sqrt 3)) * f_1)) - ((1 / 3) * f_3)))))))
+    dg_volume_integral_f_0 := 0
+    dg_volume_integral_f_1 := 0
+    dg_volume_integral_f_2 := expr15
+    dg_volume_integral_f_3 := (expr1 * ((expr9 + expr14) - (expr7 + expr12)))
   }
 
 noncomputable def volumeIntegrals (C : Coordinates) (P : Parameters) (U_DG : ModalState) : VolumeIntegral2D :=
@@ -900,9 +991,7 @@ theorem xVolumeIntegralConsistent (C : Coordinates) (U : State)
         dg_state_f_3 := 0
       }
     ((xVolumeIntegralExprs C P U_DG).dg_volume_integral_f_0) = 0 := by
-  . simp [xVolumeIntegralExprs]
-    ring_nf
-    simp
+  . simp [xVolumeIntegralExprs] <;> ring_nf <;> simp
 
 theorem yVolumeIntegralConsistent (C : Coordinates) (U : State)
     (P : Parameters) :
@@ -914,9 +1003,7 @@ theorem yVolumeIntegralConsistent (C : Coordinates) (U : State)
         dg_state_f_3 := 0
       }
     ((yVolumeIntegralExprs C P U_DG).dg_volume_integral_f_0) = 0 := by
-  . simp [yVolumeIntegralExprs]
-    ring_nf
-    simp
+  . simp [yVolumeIntegralExprs] <;> ring_nf <;> simp
 
 theorem xVolumeIntegralLinearityPreservation (C : Coordinates) (U : State)
     (P : Parameters) :
@@ -928,8 +1015,7 @@ theorem xVolumeIntegralLinearityPreservation (C : Coordinates) (U : State)
         dg_state_f_3 := 0
       }
     ((xVolumeIntegralExprs C P U_DG).dg_volume_integral_f_1) = 4 * (xFluxExprs C P U).flux_f := by
-  . simp [xVolumeIntegralExprs, xFluxExprs]
-    ring_nf
+  . simp [xVolumeIntegralExprs, xFluxExprs] <;> ring_nf <;> field_simp
 
 theorem yVolumeIntegralLinearityPreservation (C : Coordinates) (U : State)
     (P : Parameters) :
@@ -941,8 +1027,196 @@ theorem yVolumeIntegralLinearityPreservation (C : Coordinates) (U : State)
         dg_state_f_3 := 0
       }
     ((yVolumeIntegralExprs C P U_DG).dg_volume_integral_f_2) = 4 * (yFluxExprs C P U).flux_f := by
-  . simp [yVolumeIntegralExprs, yFluxExprs]
-    ring_nf
+  . simp [yVolumeIntegralExprs, yFluxExprs] <;> ring_nf <;> field_simp
 
 end inviscid_burgers_2d_p1_modal_dg
-                    
+
+  namespace inviscid_burgers_2d_ssp_rk3
+
+open inviscid_burgers_2d
+
+structure Stage where
+  stage_f : Real
+
+structure StageFamily where
+  stage1 : Stage
+  stage2 : Stage
+  stage3 : Stage
+
+structure Stages2D where
+  xStageFamily : StageFamily
+  yStageFamily : StageFamily
+  sourceStageFamily : StageFamily
+
+noncomputable def xStageFamilyExprs (C0 : Coordinates) (C1 : Coordinates) (C2 : Coordinates)
+    (U0 : State) (U1 : State) (U2 : State) (U0_RHS : State) (U1_RHS : State) (U2_RHS : State)
+    (P : Parameters) (dt : Real) : StageFamily :=  let x0 := C0.x
+  let x1 := C1.x
+  let x2 := C2.x
+  let y0 := C0.y
+  let y1 := C1.y
+  let y2 := C2.y
+  let f0 := U0.f
+  let f1 := U1.f
+  let f2 := U2.f
+  let f0_rhs := U0_RHS.f
+  let f1_rhs := U1_RHS.f
+  let f2_rhs := U2_RHS.f
+
+  {
+    stage1 :=
+      {
+        stage_f := (f0 + (dt * f0_rhs))
+      }
+    stage2 :=
+      {
+        stage_f := (((3 / 4 : Real) * f0) + ((1 / 4 : Real) * (f1 + (dt * f1_rhs))))
+      }
+    stage3 :=
+      {
+        stage_f := (((1 / 3) * f0) + ((2 / 3) * (f2 + (dt * f2_rhs))))
+      }
+  }
+
+noncomputable def yStageFamilyExprs (C0 : Coordinates) (C1 : Coordinates) (C2 : Coordinates)
+    (U0 : State) (U1 : State) (U2 : State) (U0_RHS : State) (U1_RHS : State) (U2_RHS : State)
+    (P : Parameters) (dt : Real) : StageFamily :=  let x0 := C0.x
+  let x1 := C1.x
+  let x2 := C2.x
+  let y0 := C0.y
+  let y1 := C1.y
+  let y2 := C2.y
+  let f0 := U0.f
+  let f1 := U1.f
+  let f2 := U2.f
+  let f0_rhs := U0_RHS.f
+  let f1_rhs := U1_RHS.f
+  let f2_rhs := U2_RHS.f
+
+  {
+    stage1 :=
+      {
+        stage_f := (f0 + (dt * f0_rhs))
+      }
+    stage2 :=
+      {
+        stage_f := (((3 / 4 : Real) * f0) + ((1 / 4 : Real) * (f1 + (dt * f1_rhs))))
+      }
+    stage3 :=
+      {
+        stage_f := (((1 / 3) * f0) + ((2 / 3) * (f2 + (dt * f2_rhs))))
+      }
+  }
+
+noncomputable def sourceStageFamilyExprs (C0 : Coordinates) (C1 : Coordinates) (C2 : Coordinates)
+    (U0 : State) (U1 : State) (U2 : State) (U0_RHS : State) (U1_RHS : State) (U2_RHS : State)
+    (P : Parameters) (dt : Real) : StageFamily :=  let x0 := C0.x
+  let x1 := C1.x
+  let x2 := C2.x
+  let y0 := C0.y
+  let y1 := C1.y
+  let y2 := C2.y
+  let f0 := U0.f
+  let f1 := U1.f
+  let f2 := U2.f
+  let f0_rhs := U0_RHS.f
+  let f1_rhs := U1_RHS.f
+  let f2_rhs := U2_RHS.f
+
+  {
+    stage1 :=
+      {
+        stage_f := (f0 + (dt * f0_rhs))
+      }
+    stage2 :=
+      {
+        stage_f := (((3 / 4 : Real) * f0) + ((1 / 4 : Real) * (f1 + (dt * f1_rhs))))
+      }
+    stage3 :=
+      {
+        stage_f := (((1 / 3) * f0) + ((2 / 3) * (f2 + (dt * f2_rhs))))
+      }
+  }
+
+noncomputable def stages (C0 : Coordinates) (C1 : Coordinates) (C2 : Coordinates) (U0 : State) (U1 : State) (U2 : State)
+    (U0_RHS : State) (U1_RHS : State) (U2_RHS : State)
+    (P : Parameters) (dt : Real) : Stages2D :=
+  {
+    xStageFamily := xStageFamilyExprs C0 C1 C2 U0 U1 U2 U0_RHS U1_RHS U2_RHS P dt
+    yStageFamily := yStageFamilyExprs C0 C1 C2 U0 U1 U2 U0_RHS U1_RHS U2_RHS P dt
+    sourceStageFamily := sourceStageFamilyExprs C0 C1 C2 U0 U1 U2 U0_RHS U1_RHS U2_RHS P dt
+  }
+
+theorem xStageConsistency (C : Coordinates) (U : State) (U_RHS : State) (P : Parameters) :
+    ((xStageFamilyExprs C C C U U U U_RHS U_RHS U_RHS P 0).stage1.stage_f) = U.f ∧
+    ((xStageFamilyExprs C C C U U U U_RHS U_RHS U_RHS P 0).stage2.stage_f) = U.f ∧
+    ((xStageFamilyExprs C C C U U U U_RHS U_RHS U_RHS P 0).stage3.stage_f) = U.f := by
+  constructor
+  . simp [xStageFamilyExprs] <;> ring_nf
+  constructor
+  . simp [xStageFamilyExprs] <;> ring_nf
+  . simp [xStageFamilyExprs] <;> ring_nf
+
+theorem yStageConsistency (C : Coordinates) (U : State) (U_RHS : State) (P : Parameters) :
+    ((yStageFamilyExprs C C C U U U U_RHS U_RHS U_RHS P 0).stage1.stage_f) = U.f ∧
+    ((yStageFamilyExprs C C C U U U U_RHS U_RHS U_RHS P 0).stage2.stage_f) = U.f ∧
+    ((yStageFamilyExprs C C C U U U U_RHS U_RHS U_RHS P 0).stage3.stage_f) = U.f := by
+  constructor
+  . simp [yStageFamilyExprs] <;> ring_nf
+  constructor
+  . simp [yStageFamilyExprs] <;> ring_nf
+  . simp [yStageFamilyExprs] <;> ring_nf
+
+theorem sourceStageConsistency (C : Coordinates) (U : State) (U_RHS : State) (P : Parameters) :
+    ((sourceStageFamilyExprs C C C U U U U_RHS U_RHS U_RHS P 0).stage1.stage_f) = U.f ∧
+    ((sourceStageFamilyExprs C C C U U U U_RHS U_RHS U_RHS P 0).stage2.stage_f) = U.f ∧
+    ((sourceStageFamilyExprs C C C U U U U_RHS U_RHS U_RHS P 0).stage3.stage_f) = U.f := by
+  constructor
+  . simp [sourceStageFamilyExprs] <;> ring_nf
+  constructor
+  . simp [sourceStageFamilyExprs] <;> ring_nf
+  . simp [sourceStageFamilyExprs] <;> ring_nf
+
+theorem xStageEquilibriumPreservation (C : Coordinates) (U : State) (P : Parameters) (dt : Real) :
+    let U_RHS : State :=
+      {
+        f := 0
+      }
+    ((xStageFamilyExprs C C C U U U U_RHS U_RHS U_RHS P dt).stage1.stage_f) = U.f ∧
+    ((xStageFamilyExprs C C C U U U U_RHS U_RHS U_RHS P dt).stage2.stage_f) = U.f ∧
+    ((xStageFamilyExprs C C C U U U U_RHS U_RHS U_RHS P dt).stage3.stage_f) = U.f := by
+  constructor
+  . simp [xStageFamilyExprs] <;> ring_nf
+  constructor
+  . simp [xStageFamilyExprs] <;> ring_nf
+  . simp [xStageFamilyExprs] <;> ring_nf
+
+theorem yStageEquilibriumPreservation (C : Coordinates) (U : State) (P : Parameters) (dt : Real) :
+    let U_RHS : State :=
+      {
+        f := 0
+      }
+    ((yStageFamilyExprs C C C U U U U_RHS U_RHS U_RHS P dt).stage1.stage_f) = U.f ∧
+    ((yStageFamilyExprs C C C U U U U_RHS U_RHS U_RHS P dt).stage2.stage_f) = U.f ∧
+    ((yStageFamilyExprs C C C U U U U_RHS U_RHS U_RHS P dt).stage3.stage_f) = U.f := by
+  constructor
+  . simp [yStageFamilyExprs] <;> ring_nf
+  constructor
+  . simp [yStageFamilyExprs] <;> ring_nf
+  . simp [yStageFamilyExprs] <;> ring_nf
+
+theorem sourceStageEquilibriumPreservation (C : Coordinates) (U : State) (P : Parameters) (dt : Real) :
+    let U_RHS : State :=
+      {
+        f := 0
+      }
+    ((sourceStageFamilyExprs C C C U U U U_RHS U_RHS U_RHS P dt).stage1.stage_f) = U.f ∧
+    ((sourceStageFamilyExprs C C C U U U U_RHS U_RHS U_RHS P dt).stage2.stage_f) = U.f ∧
+    ((sourceStageFamilyExprs C C C U U U U_RHS U_RHS U_RHS P dt).stage3.stage_f) = U.f := by
+  constructor
+  . simp [sourceStageFamilyExprs] <;> ring_nf
+  constructor
+  . simp [sourceStageFamilyExprs] <;> ring_nf
+  . simp [sourceStageFamilyExprs] <;> ring_nf
+
+end inviscid_burgers_2d_ssp_rk3

@@ -15,12 +15,14 @@
                 (list `f))
    'diffusive-fluxes (list
                       (list 0.0))
+   'sources (list 0.0)
+   'source-speeds (list 0.0)
    )
   )
 
-(define p2-dg-1d
+(define lax-friedrichs-1d
   (hash
-   'name "p2-dg"
+   'name "lax-friedrichs"
    'waves (list
            (let ([flux_f_L `(* 0.5 (* f_L f_L))]
                  [flux_f_R `(* 0.5 (* f_R f_R))]
@@ -68,4 +70,23 @@
                             `(* (* (/ 5.0 3.0) (sqrt (/ 3.0 5.0))) (- ,flux_f_plus ,flux_f_minus)))))))
    )
   )
-                    
+
+(define ssp-rk3-1d
+  (hash
+   'name "ssp-rk3"
+   'order 3
+   'stages (list
+            (list
+             (list `(+ f0 (* dt f0_rhs)))
+             (list `(+ (* 0.75 f0) (* 0.25 (+ f1 (* dt f1_rhs)))))
+             (list `(+ (* (/ 1.0 3.0) f0) (* (/ 2.0 3.0) (+ f2 (* dt f2_rhs)))))
+             )
+            )
+   'source-stages (list
+                   (list `(+ f0 (* dt f0_rhs)))
+                   (list `(+ (* 0.75 f0) (* 0.25 (+ f1 (* dt f1_rhs)))))
+                   (list `(+ (* (/ 1.0 3.0) f0) (* (/ 2.0 3.0) (+ f2 (* dt f2_rhs)))))
+                   )
+   )
+  )
+                            

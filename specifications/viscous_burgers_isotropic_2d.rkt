@@ -18,6 +18,8 @@
    'diffusive-fluxes (list
                       (list `(* nu f_x))
                       (list `(* nu f_y)))
+   'sources (list 0.0)
+   'source-speeds (list 0.0)
    )
   )
 
@@ -67,6 +69,30 @@
    )
   )
 
+(define ssp-rk3-2d
+  (hash
+   'name "ssp-rk3"
+   'order 3
+   'stages (list
+            (list
+             (list `(+ f0 (* dt f0_rhs)))
+             (list `(+ (* 0.75 f0) (* 0.25 (+ f1 (* dt f1_rhs)))))
+             (list `(+ (* (/ 1.0 3.0) f0) (* (/ 2.0 3.0) (+ f2 (* dt f2_rhs)))))
+             )
+            (list
+             (list `(+ f0 (* dt f0_rhs)))
+             (list `(+ (* 0.75 f0) (* 0.25 (+ f1 (* dt f1_rhs)))))
+             (list `(+ (* (/ 1.0 3.0) f0) (* (/ 2.0 3.0) (+ f2 (* dt f2_rhs)))))
+             )
+            )
+   'source-stages (list
+                   (list `(+ f0 (* dt f0_rhs)))
+                   (list `(+ (* 0.75 f0) (* 0.25 (+ f1 (* dt f1_rhs)))))
+                   (list `(+ (* (/ 1.0 3.0) f0) (* (/ 2.0 3.0) (+ f2 (* dt f2_rhs)))))
+                   )
+   )
+  )
+
 (define centered-diffusion-2d
   (hash
    'name "centered-diffusion"
@@ -84,4 +110,4 @@
                           (list `(/ (- f_Ry f_Ly) (- y_Ry y_Ly)))))
    )
   )
-            
+                            
